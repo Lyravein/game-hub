@@ -2,260 +2,203 @@
   "gameId": "wuthering-waves",
   "gameName": "Wuthering Waves",
   "version": {
-    "current": "3.7",
-    "next": {
-      "number": "3.8",
-      "startsAt": "2026-11-11T04:00:00.000Z"
-    }
+    "current": "3.8"
   },
   "banners": [
     {
       "type": "character",
-      "name": "Tomorrow in the Frame: Lucilla",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-11T03:59:00.000Z",
+      "name": "Voices on Azure Feathers: Yangyang: Xuanling",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-21T03:59:00.000Z",
       "featured": [
-        "Lucilla",
-        "Lumi",
+        "Yangyang: Xuanling",
         "Danjin",
-        "Chixia"
+        "Baizhi",
+        "Yuanwu"
       ],
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792425600000/xhali8ty5l43rrwp79-1792491287655.jpg"
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795622400000/eo5beajldj5ct7edf2-1795662787982.jpg"
     },
     {
       "type": "weapon",
-      "name": "Freeze Frame: Freeze Frame",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-11T03:59:00.000Z",
+      "name": "Azure Oath",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-21T03:59:00.000Z",
       "featured": [
-        "Freeze Frame",
-        "Overture",
-        "Relativistic Jet",
-        "Amity Accord"
+        "Azure Oath",
+        "Commando of Conviction",
+        "Variation",
+        "Hollow Mirage"
       ],
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792425600000/mkwgesoxygmvpr5kwu-1792490848114.jpg"
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795622400000/sz4fsjwa1l44v2u92l-1795662878916.jpg"
     },
     {
       "type": "character",
-      "name": "Undefined Spectrum: Lynae",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-11T03:59:00.000Z",
+      "name": "Blessings From Dewy Winds: Suisui",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-21T03:59:00.000Z",
       "featured": [
-        "Lynae",
-        "Lumi",
+        "Suisui",
         "Danjin",
-        "Chixia"
+        "Baizhi",
+        "Yuanwu"
       ],
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792425600000/avcdasdjqql65vo90n-1792490903974.jpg"
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795622400000/4ox5nkxuwxde3fg0m1-1795662980719.jpg"
     },
     {
       "type": "weapon",
-      "name": "Spectrum Blaster: Spectrum Blaster",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-11T03:59:00.000Z",
+      "name": "Firstlight's Herald",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-21T03:59:00.000Z",
       "featured": [
-        "Spectrum Blaster",
-        "Overture",
-        "Relativistic Jet",
-        "Amity Accord"
+        "Firstlight's Herald",
+        "Commando of Conviction",
+        "Variation",
+        "Hollow Mirage"
       ],
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792425600000/swu3k9nrl8j55cd92n-1792490946923.jpg"
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795622400000/0zi7ilqm7fooj7vnkr-1795663040055.jpg"
     },
     {
       "type": "character",
-      "name": "Power of Ten: Suoming",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792080000000/pschl2zbs6d2meg84m-1792137929039.jpg",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-11T03:59:00.000Z",
+      "name": "Thousand Futures Mirrored in Snow: Hiyuki",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-21T03:59:00.000Z",
       "featured": [
-        "Suoming",
-        "Lumi",
+        "Hiyuki",
         "Danjin",
-        "Chixia"
-      ]
+        "Baizhi",
+        "Yuanwu"
+      ],
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795622400000/0izz5dz8pdy6temu4z-1795663121527.jpg"
     },
     {
       "type": "weapon",
-      "name": "Absolute Pulsation: Unspoken Rue",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792425600000/xhali8ty5l43rrwp79-1792491287655.jpg",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-11T03:59:00.000Z",
+      "name": "Frostburn",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-21T03:59:00.000Z",
       "featured": [
-        "Unspoken Rue"
-      ]
-    },
-    {
-      "type": "character",
-      "name": "Verdant Sillage: Lily",
-      "image": "/game-hub/art/banners/wuwa-lily.png",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-02T03:59:00.000Z",
-      "featured": [
-        "Lily"
-      ]
-    },
-    {
-      "type": "character",
-      "name": "Sigrika (Rerun)",
-      "image": "/game-hub/art/banners/wuwa-sigrika.webp",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-02T03:59:00.000Z",
-      "featured": [
-        "Sigrika"
-      ]
-    },
-    {
-      "type": "weapon",
-      "name": "Absolute Pulsation: Lullaby",
-      "image": "/game-hub/art/banners/wuwa-lily.png",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-02T03:59:00.000Z",
-      "featured": [
-        "Lullaby"
-      ]
+        "Frostburn",
+        "Commando of Conviction",
+        "Variation",
+        "Hollow Mirage"
+      ],
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795622400000/a5i69996210ktnnqlx-1795663179259.jpg"
     }
   ],
   "events": [
     {
-      "name": "Gifts of Singing Drizzle",
-      "image": "/game-hub/art/events/wuwa-singing-drizzle.jpg",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-11T03:59:00.000Z",
+      "name": "Lahai-Roi Blocks: Turnabout",
+      "startsAt": "2026-11-18T20:00:00.000Z",
+      "endsAt": "2026-12-02T19:59:00.000Z",
       "rewards": [
-        "Radiant Tide x5",
-        "Daily Login"
-      ],
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5653"
-    },
-    {
-      "name": "Echo Erase",
-      "image": "/game-hub/art/events/wuwa-echo-erase.jpg",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-08T19:59:00.000Z",
-      "rewards": [
-        "Astrite x400",
         "Leisure Event"
       ],
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5653"
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1794326400000/cselekr70qwkawu0tn-1794391345509.png",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5783"
     },
     {
-      "name": "Beyond the Waves: Land of Xuanfang",
-      "image": "/game-hub/art/events/wuwa-beyond-the-waves.jpg",
-      "startsAt": "2026-10-28T20:00:00.000Z",
-      "endsAt": "2026-11-10T19:59:00.000Z",
+      "name": "Lollo Campaign: Groundwork",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-16T19:59:00.000Z",
       "rewards": [
-        "Astrite x400",
-        "Lustrous Tide x5"
+        "Featured Commission Event"
       ],
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5653"
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1794326400000/cselekr70qwkawu0tn-1794391345509.png",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5783"
+    },
+    {
+      "name": "Dreamfield Odyssey",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-20T19:59:00.000Z",
+      "rewards": [
+        "Combat Event"
+      ],
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1794326400000/cselekr70qwkawu0tn-1794391345509.png",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5783"
+    },
+    {
+      "name": "Gifts of Bygone Dreams",
+      "startsAt": "2026-11-12T02:00:00.000Z",
+      "endsAt": "2026-12-20T19:59:00.000Z",
+      "rewards": [
+        "7-Day Login Event"
+      ],
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1794326400000/cselekr70qwkawu0tn-1794391345509.png",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5783"
+    },
+    {
+      "name": "Whither the Wind",
+      "startsAt": "2026-12-06T20:00:00.000Z",
+      "endsAt": "2026-12-20T19:59:00.000Z",
+      "rewards": [
+        "Limited-Time Login Event"
+      ],
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1794326400000/cselekr70qwkawu0tn-1794391345509.png",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5783"
     },
     {
       "name": "Chord Cleansing",
-      "image": "/game-hub/art/events/wuwa-chord-cleansing.jpg",
-      "startsAt": "2026-11-03T16:00:00.000Z",
-      "endsAt": "2026-11-10T19:59:00.000Z",
-      "rewards": [
-        "Echo Double Drop"
-      ],
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5653"
+      "startsAt": "2026-12-14T04:00:00.000Z",
+      "endsAt": "2026-12-21T03:59:00.000Z",
+      "rewards": [],
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5813",
+      "source": "vision-extracted",
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795449600000/w86l5m8qhkkawh0szr-1795510575151.jpg"
     },
     {
-      "name": "Gifts of Slumberland (7-Day Login)",
-      "image": "/game-hub/art/banners/wuwa-lily.png",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-02T03:59:00.000Z",
+      "name": "Wuthering Waves Fan Creation Event \"Lilies in a Dying Dream\"",
+      "startsAt": "2026-11-12T08:00:00.000Z",
+      "endsAt": "2026-12-13T07:59:59.000Z",
       "rewards": [
-        "Radiant Tide x5",
-        "Forging Tide x5"
+        "iPhone",
+        "Astrites"
       ],
-      "url": "https://wutheringwaves.kurogames.com/en/main/news"
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5788",
+      "source": "vision-extracted",
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1794412800000/zyz7tehp98nicjmwg4-1794454077364.jpg"
     }
   ],
   "news": [
     {
-      "title": "Resonator Review | Radiant Spectrum — Lynae",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5616",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792166400000/qmxeklhslwrv9x47n7-1792207724518.jpg",
-      "publishedAt": "2026-10-21T10:00:00.000Z",
+      "title": "Upcoming Events in Wuthering Waves Version 3.8",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5813",
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795449600000/w86l5m8qhkkawh0szr-1795510575151.jpg",
+      "publishedAt": "2026-12-02T10:00:00.000Z",
       "category": "announcement"
     },
     {
-      "title": "[Version 3.7 Featured Resonator/Weapon Convene: Phase Ⅱ]",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5668",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792425600000/xhali8ty5l43rrwp79-1792491287655.jpg",
-      "publishedAt": "2026-10-21T03:15:00.000Z",
+      "title": "Resonator Review | Futures' Tithe — Hiyuki",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5828",
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1796054400000/4px7w8cxtzel27frbd-1796113527125.jpg",
+      "publishedAt": "2026-12-02T04:00:00.000Z",
       "category": "announcement"
     },
     {
-      "title": "Upcoming Events in Wuthering Waves Version 3.7",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5653",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792425600000/1xox7ovygipiiwnsnc-1792460373670.jpg",
-      "publishedAt": "2026-10-20T10:00:00.000Z",
+      "title": "[Version 3.8 Featured Resonator/Weapon Convene: Phase Ⅱ]",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5830",
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795622400000/eo5beajldj5ct7edf2-1795662787982.jpg",
+      "publishedAt": "2026-12-02T03:00:00.000Z",
       "category": "announcement"
     },
     {
-      "title": "Resonator Review | Memory Palace — Lucilla",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5626",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792166400000/sgkj4fwuwzyzct5ou2-1792207561469.jpg",
-      "publishedAt": "2026-10-19T09:00:00.000Z",
+      "title": "Resonator Review | Host of Harmony — Suisui",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5811",
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1796054400000/a02j8hpwh2qajzpup1-1796105473488.jpg",
+      "publishedAt": "2026-12-01T10:00:00.000Z",
       "category": "announcement"
     },
     {
-      "title": "Profile Reveal | Power of Ten — Suoming",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5644",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1792080000000/pschl2zbs6d2meg84m-1792137929039.jpg",
-      "publishedAt": "2026-10-18T03:05:00.000Z",
-      "category": "announcement"
-    },
-    {
-      "title": "Post-Lament Anthropocene: Stars Intertwined | Suoming",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5625",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1791820800000/qd896gmi8vbx2y88u4-1791889690987.png",
-      "publishedAt": "2026-10-17T03:00:00.000Z",
-      "category": "announcement"
-    },
-    {
-      "title": "Post-Lament Anthropocene: Comprehensive Mirror for Historians — Records of the Huanglong Sentinels",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5608",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1791734400000/ybezed6jv3gdaisjd8-1791797555598.png",
-      "publishedAt": "2026-10-14T04:00:00.000Z",
-      "category": "announcement"
-    },
-    {
-      "title": "Version 3.7 Story Cinematics Wallpaper",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5615",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1791734400000/hkbm7pcp8gurgihc69-1791807905497.jpg",
-      "publishedAt": "2026-10-13T04:30:00.000Z",
-      "category": "announcement"
-    },
-    {
-      "title": "Post-Lament Anthropocene: Enemies — Suhsin the Inevitable",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5607",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1791734400000/5piyoppgkyuy5tsxj1-1791796562132.jpg",
-      "publishedAt": "2026-10-13T03:00:00.000Z",
-      "category": "announcement"
-    },
-    {
-      "title": "Tidal Photography: Land of Xuanfang Photo Challenge | Winners Reveal",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5603",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1791129600000/osgyc3razodrck81pi-1791209084166.jpg",
-      "publishedAt": "2026-10-06T03:00:00.000Z",
-      "category": "announcement"
-    },
-    {
-      "title": "Wuthering Waves Fan Creation Event \"Prism's Illusion, Heart's Illumination\" is now live!",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5573",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1790697600000/bryv1pxgnibrn3m0rb-1790739898179.jpg",
-      "publishedAt": "2026-09-30T13:00:00.000Z",
-      "category": "announcement"
-    },
-    {
-      "title": "Wuthering Waves Fan Creation Event Winners Reveal",
-      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5575",
-      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1790697600000/2d8t1jygr7pcp5544n-1790742812583.jpg",
-      "publishedAt": "2026-09-30T12:30:00.000Z",
+      "title": "Resonator Review | Voices of Azure Plume — Yangyang: Xuanling",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/5810",
+      "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1795449600000/kda4mgsk45jb5la599-1795508467724.jpg",
+      "publishedAt": "2026-11-30T10:00:00.000Z",
       "category": "announcement"
     }
   ],
-  "syncedAt": "2026-10-29T06:08:45.988Z"
+  "redeemCodes": [],
+  "syncedAt": "2026-12-02T10:22:49.985Z",
+  "redeemSync": {
+    "mode": "manual-only",
+    "status": "ok",
+    "lastSuccessAt": "2026-12-02T10:22:49.985Z"
+  }
 }

@@ -97,12 +97,14 @@ export async function buildFeed(args) {
 }
 
 async function buildFeedUnsafe({ fetchJson, game }) {
-  const [act, gacha, newsRes, wikiEvents, wikiBanners] = await Promise.all([
+  const currentYear = new Date().getUTCFullYear()
+  const [act, gacha, newsRes, wikiEvents, wikiBannersCurr, wikiBannersNext] = await Promise.all([
     fetchJson(`${BASE}/activity_table.json`),
     fetchJson(`${BASE}/gacha_table.json`),
     fetchJson(NEWS_API).catch(() => null),
     fetchJson(`${WIKI_API}Event`).catch(() => null),
-    fetchJson(`${WIKI_API}${encodeURIComponent('Headhunting/Banners/2026')}`).catch(() => null),
+    fetchJson(`${WIKI_API}${encodeURIComponent(`Headhunting/Banners/${currentYear}`)}`).catch(() => null),
+    fetchJson(`${WIKI_API}${encodeURIComponent(`Headhunting/Banners/${currentYear + 1}`)}`).catch(() => null),
   ])
   const now = Date.now()
 
@@ -116,7 +118,7 @@ async function buildFeedUnsafe({ fetchJson, game }) {
       category: n.type || 'announcement',
     }))
 
-  const events = Object.values(act.basicInfo ?? {})
+  const gameEvents = Object.values(act.basicInfo ?? {})
     .filter(a => a?.name && a.startTime && a.endTime && !SKIP_TYPES.has(a.type) && !a.isReplicate)
     .map(a => ({ name: a.name, startsAt: new Date(a.startTime * 1000).toISOString(), endsAt: new Date(a.endTime * 1000).toISOString(), rewards: [], url: '' }))
     .filter(e => Date.parse(e.endsAt) > now)
@@ -124,9 +126,41 @@ async function buildFeedUnsafe({ fetchJson, game }) {
     .slice(0, 10)
     .map(e => ({ ...e, image: artFor(e.name, news) }))
 
-  // The wiki knows the rate-up Operators and the Global dates; the game dump only knows pools that
-  // are already live, so it fills in whatever the wiki has not listed yet.
-  const dated = parseWikiBanners(wikiBanners?.parse?.wikitext).filter(b => Date.parse(b.endsAt) > now)
+  // Merge wiki ongoing + upcoming events (gamedata lags behind Global announcements).
+  const parsedWikiEvents = parseWikiEvents(wikiEvents?.parse?.wikitext)
+  const activeWikiEvents = parsedWikiEvents.filter(e => {
+    const end = Date.parse(e.endsAt)
+    const start = Date.parse(e.startsAt)
+    return (!Number.isNaN(end) && end > now) || (!Number.isNaN(start) && start > now)
+  })
+  const wikiEventThumbs = await wikiThumbs(fetchJson, activeWikiEvents.map(e => e.name))
+  const seenEventNames = new Set(gameEvents.map(e => e.name.toLowerCase()))
+  const mergedWikiEvents = activeWikiEvents
+    .filter(e => !seenEventNames.has(e.name.toLowerCase()))
+    .map(e => ({
+      name: e.name,
+      startsAt: e.startsAt,
+      endsAt: e.endsAt || new Date(Date.parse(e.startsAt) + 14 * 86400e3).toISOString(),
+      rewards: [],
+      url: `https://arknights.wiki.gg/wiki/${encodeURIComponent(e.name.replace(/\s+/g, '_'))}`,
+      image: artFor(e.name, news) || wikiEventThumbs.get(e.name) || null
+    }))
+  const events = [...gameEvents, ...mergedWikiEvents]
+    .sort((x, y) => Date.parse(x.startsAt) - Date.parse(y.startsAt))
+
+  // The wiki knows the rate-up Operators and the Global dates; merge current + next year
+  // pages so year-end transitions never drop upcoming January banners.
+  const seenWikiBannerKeys = new Set()
+  const dated = [
+    ...parseWikiBanners(wikiBannersCurr?.parse?.wikitext),
+    ...parseWikiBanners(wikiBannersNext?.parse?.wikitext),
+  ].filter(b => {
+    if (Date.parse(b.endsAt) <= now) return false
+    const k = `${b.name.toLowerCase()}|${b.startsAt}`
+    if (seenWikiBannerKeys.has(k)) return false
+    seenWikiBannerKeys.add(k)
+    return true
+  })
   const seen = new Set(dated.map(b => b.name.toLowerCase()))
   const live = (gacha.gachaPoolClient ?? [])
     .filter(p => p?.gachaPoolName && p.openTime && p.endTime)

@@ -1,37 +1,209 @@
 <script setup>
 import GAMES from '../../games.config.js'
 
-const { data, error } = await useFetch('/api/feed')
-const active = useState('active-game', () => GAMES[0]?.id)
-const feed = computed(() => data.value?.games?.find(g => g.gameId === active.value))
-const now = useNow()
-const countdown = useCountdown()
+const TABS = [
+  { id: 'overview', name: 'Ending Soon' },
+  ...GAMES
+]
+const VALID_TAB_IDS = new Set(TABS.map(t => t.id))
+const CHECKED_STORAGE_KEY = 'game-hub:checked'
+const TAB_STORAGE_KEY = 'game-hub:tab'
+const ENDING_SOON_MS = 72 * 3600 * 1000
 
-const stars = ref([])
+const route = useRoute()
+const { data, error, refresh } = await useFetch('/api/feed')
+
+const queryGame = typeof route.query.game === 'string' && VALID_TAB_IDS.has(route.query.game)
+  ? route.query.game
+  : null
+
+const active = useState('active-game', () => queryGame || 'overview')
+const isOverview = computed(() => active.value === 'overview')
+const feed = computed(() => data.value?.games?.find(g => g.gameId === active.value))
+const activeGame = computed(() => GAMES.find(g => g.id === active.value) || GAMES[0])
+const now = useNow()
+const countdown = useCountdown(now)
+
+const menuOpen = ref(false)
+const menuToggleRef = ref(null)
+const tabRefs = ref([])
+const checkedItems = ref([])
+
+function selectTab (id) {
+  if (!VALID_TAB_IDS.has(id)) return
+  active.value = id
+  if (import.meta.client) {
+    try { localStorage.setItem(TAB_STORAGE_KEY, id) } catch {}
+    const url = new URL(window.location.href)
+    if (id === 'overview') url.searchParams.delete('game')
+    else url.searchParams.set('game', id)
+    window.history.replaceState(null, '', url.toString())
+  }
+}
+
+function isChecked (key) {
+  return checkedItems.value.includes(key)
+}
+
+function toggleChecked (key) {
+  const next = isChecked(key)
+    ? checkedItems.value.filter(k => k !== key)
+    : [...checkedItems.value, key]
+  checkedItems.value = next
+  if (import.meta.client) {
+    try { localStorage.setItem(CHECKED_STORAGE_KEY, JSON.stringify(next)) } catch {}
+  }
+}
+
+function closeMenu (restoreFocus = false) {
+  menuOpen.value = false
+  if (restoreFocus) {
+    nextTick(() => menuToggleRef.value?.focus())
+  }
+}
+
+function onKeydown (event) {
+  if (event.key === 'Escape' && menuOpen.value) {
+    closeMenu(true)
+  }
+}
+
 if (import.meta.client) {
   onMounted(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const count = window.innerWidth < 640 ? 45 : 85
-    stars.value = Array.from({ length: count }, (_, i) => ({
-      id: i,
-      x: (Math.random() * 100).toFixed(1),
-      y: (Math.random() * 100).toFixed(1),
-      size: (Math.random() * 1.6 + 0.6).toFixed(1),
-      dur: (Math.random() * 3.5 + 2.5).toFixed(1),
-      delay: (Math.random() * 4).toFixed(1),
-      opacity: (Math.random() * 0.4 + 0.2).toFixed(2)
-    }))
+    document.addEventListener('keydown', onKeydown)
+    try {
+      const savedChecked = JSON.parse(localStorage.getItem(CHECKED_STORAGE_KEY) || '[]')
+      if (Array.isArray(savedChecked)) checkedItems.value = savedChecked.filter(x => typeof x === 'string')
+      if (!queryGame) {
+        const savedTab = localStorage.getItem(TAB_STORAGE_KEY)
+        if (savedTab && VALID_TAB_IDS.has(savedTab)) {
+          active.value = savedTab
+        }
+      }
+    } catch {}
   })
+  onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 }
+
+function onTabKeydown (event, index) {
+  const len = TABS.length
+  let nextIndex = null
+  if (event.key === 'ArrowRight') nextIndex = (index + 1) % len
+  else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + len) % len
+  else if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = len - 1
+  if (nextIndex === null) return
+  event.preventDefault()
+  selectTab(TABS[nextIndex].id)
+  nextTick(() => tabRefs.value[nextIndex]?.focus())
+}
+
+function gameActiveCount (gameId) {
+  const g = data.value?.games?.find(item => item.gameId === gameId)
+  if (!g) return 0
+  const t = now.value
+  const banners = (g.banners || []).filter(b => Date.parse(b.startsAt) <= t && Date.parse(b.endsAt) > t).length
+  const events = (g.events || []).filter(e => Date.parse(e.startsAt) <= t && Date.parse(e.endsAt) > t).length
+  return banners + events
+}
+
+/* Cross-game Overview computations */
+const allActiveDeadlines = computed(() => {
+  const games = data.value?.games || []
+  const t = now.value
+  const rows = []
+  for (const g of games) {
+    for (const b of g.banners || []) {
+      const s = Date.parse(b.startsAt)
+      const e = Date.parse(b.endsAt)
+      if (s <= t && e > t) {
+        rows.push({
+          key: `b-${g.gameId}-${b.name}-${b.startsAt}`,
+          gameId: g.gameId,
+          gameName: g.gameName,
+          kind: b.type === 'weapon' ? 'Weapon Banner' : 'Character Banner',
+          name: b.name,
+          endsAt: b.endsAt,
+          remainingMs: e - t
+        })
+      }
+    }
+    for (const ev of g.events || []) {
+      const s = Date.parse(ev.startsAt)
+      const e = Date.parse(ev.endsAt)
+      if (s <= t && e > t) {
+        rows.push({
+          key: `e-${g.gameId}-${ev.name}-${ev.startsAt}`,
+          gameId: g.gameId,
+          gameName: g.gameName,
+          kind: 'Event',
+          name: ev.name,
+          endsAt: ev.endsAt,
+          remainingMs: e - t
+        })
+      }
+    }
+  }
+  return rows.sort((a, b) => a.remainingMs - b.remainingMs)
+})
+
+const endingSoonItems = computed(() => {
+  const urgent = allActiveDeadlines.value.filter(item => item.remainingMs <= ENDING_SOON_MS)
+  return {
+    isUrgentWindow: urgent.length > 0,
+    items: urgent.length > 0 ? urgent : allActiveDeadlines.value.slice(0, 6)
+  }
+})
+
+const allActiveRedeemCodes = computed(() => {
+  const games = data.value?.games || []
+  const t = now.value
+  const out = []
+  for (const g of games) {
+    for (const code of g.redeemCodes || []) {
+      if (!code?.code) continue
+      const windows = Array.isArray(code.windows) ? code.windows : []
+      const liveWindows = windows.filter(w => {
+        const exp = Date.parse(w?.expiresAt)
+        return Number.isNaN(exp) || exp > t
+      })
+      if (windows.length > 0 && liveWindows.length === 0) continue
+      out.push({
+        ...code,
+        gameId: g.gameId,
+        gameName: g.gameName,
+        checkKey: `code:${g.gameId}:${code.code}`
+      })
+    }
+  }
+  return out
+})
+
+const rosterOverview = computed(() => {
+  const t = now.value
+  return GAMES.map(g => {
+    const gf = data.value?.games?.find(item => item.gameId === g.id)
+    const liveBanners = (gf?.banners || []).filter(b => Date.parse(b.startsAt) <= t && Date.parse(b.endsAt) > t).length
+    const liveEvents = (gf?.events || []).filter(e => Date.parse(e.startsAt) <= t && Date.parse(e.endsAt) > t).length
+    const reset = getResetInfo(g.id, t)
+    return {
+      id: g.id,
+      name: g.name,
+      liveBanners,
+      liveEvents,
+      version: gf?.version?.current ? formatVer(gf.version.current) : 'TBA',
+      dailyIn: reset.dailyIn,
+      resetLabel: reset.label
+    }
+  })
+})
+
+const resetInfo = computed(() => getResetInfo(active.value, now.value))
 
 const ongoingBanners = computed(() => {
   const list = feed.value?.banners || []
   const t = now.value
-  return list.filter(b => {
-    const s = Date.parse(b.startsAt)
-    const e = Date.parse(b.endsAt)
-    return s <= t && e > t
-  })
+  return list.filter(b => Date.parse(b.startsAt) <= t && Date.parse(b.endsAt) > t)
 })
 
 const upcomingBanners = computed(() => {
@@ -48,11 +220,7 @@ const bannerSections = computed(() => [
 const ongoingEvents = computed(() => {
   const list = feed.value?.events || []
   const t = now.value
-  return list.filter(e => {
-    const s = Date.parse(e.startsAt)
-    const end = Date.parse(e.endsAt)
-    return s <= t && end > t
-  })
+  return list.filter(e => Date.parse(e.startsAt) <= t && Date.parse(e.endsAt) > t)
 })
 
 const upcomingEvents = computed(() => {
@@ -77,21 +245,22 @@ const redeemCodes = computed(() => {
       })
       if (windows.length > 0 && liveWindows.length === 0) return null
 
-      const active = liveWindows.some(window => {
+      const isActive = liveWindows.some(window => {
         const startsAt = Date.parse(window?.startsAt)
         const expiresAt = Date.parse(window?.expiresAt)
         return !Number.isNaN(startsAt) && !Number.isNaN(expiresAt) && startsAt <= t && t < expiresAt
       })
-      const upcoming = liveWindows.some(window => {
+      const isUpcoming = liveWindows.some(window => {
         const startsAt = Date.parse(window?.startsAt)
         const expiresAt = Date.parse(window?.expiresAt)
         return !Number.isNaN(startsAt) && !Number.isNaN(expiresAt) && t < startsAt
       })
       const regions = [...new Set(liveWindows.map(window => window?.region?.trim()).filter(Boolean))]
-      const status = active ? 'active' : upcoming ? 'upcoming' : 'unverified'
+      const status = isActive ? 'active' : isUpcoming ? 'upcoming' : 'unverified'
       const source = code.source || { name: 'Primary source', url: '' }
       if (!code.code) return null
       const key = [code.code, source.url, ...regions, code.verifiedAt].join('-')
+      const checkKey = `code:${active.value}:${code.code}`
       const rewards = Array.isArray(code.rewards) ? code.rewards : []
       const verifiedAt = code.verifiedAt && !Number.isNaN(Date.parse(code.verifiedAt)) ? fmtDate(code.verifiedAt) : null
       const statusLabel = { active: 'Active', upcoming: 'Upcoming', unverified: 'Unverified' }[status]
@@ -100,6 +269,7 @@ const redeemCodes = computed(() => {
         status,
         statusLabel,
         key,
+        checkKey,
         regions,
         rewards,
         source,
@@ -117,10 +287,9 @@ const redeemCodes = computed(() => {
 const redeemSync = computed(() => feed.value?.redeemSync)
 const redeemSyncState = computed(() => {
   if (redeemSync.value?.status === 'stale') return 'stale'
-  if (redeemSync.value?.mode === 'manual-only') return 'manual'
-  if (redeemSync.value?.status === 'not-configured') return 'not-configured'
+  if (redeemSync.value?.mode === 'manual-only' || redeemSync.value?.status === 'not-configured') return 'manual'
   if (redeemSync.value?.status === 'ok') return 'ok'
-  return 'unknown'
+  return 'manual'
 })
 const redeemSyncTime = computed(() => {
   const value = redeemSync.value?.lastSuccessAt
@@ -129,6 +298,22 @@ const redeemSyncTime = computed(() => {
 const feedSyncTime = computed(() => {
   const value = feed.value?.syncedAt
   return value && !Number.isNaN(Date.parse(value)) ? fmtDate(value) : null
+})
+
+function formatVer (value) {
+  const s = String(value || '').trim()
+  if (!s) return ''
+  return /^\d/.test(s) ? `v${s}` : s
+}
+
+const versionSummary = computed(() => {
+  const v = feed.value?.version
+  if (v?.next?.startsAt) {
+    if (v.next.number && v.next.number !== 'TBA') return `${formatVer(v.next.number)} soon`
+    return 'Next update soon'
+  }
+  if (v?.current) return formatVer(v.current)
+  return 'Schedule TBA'
 })
 
 const copiedCode = ref('')
@@ -162,8 +347,8 @@ function redeemWindowTiming (window) {
   const startsAt = Date.parse(window?.startsAt)
   const expiresAt = Date.parse(window?.expiresAt)
   const t = now.value
-  if (!Number.isNaN(startsAt) && t < startsAt) return `starts in ${formatDuration(startsAt - t)}`
-  if (!Number.isNaN(expiresAt) && t < expiresAt) return `expires in ${formatDuration(expiresAt - t)}`
+  if (!Number.isNaN(startsAt) && t < startsAt) return `starts in ${formatShortDuration(startsAt - t)}`
+  if (!Number.isNaN(expiresAt) && t < expiresAt) return `expires in ${formatShortDuration(expiresAt - t)}`
   if (!Number.isNaN(expiresAt)) return `ended ${fmtDate(expiresAt)}`
   return 'expiry unconfirmed'
 }
@@ -171,19 +356,10 @@ function redeemWindowTiming (window) {
 function redeemWindowDates (window) {
   const startsAt = window?.startsAt ? fmtDate(window.startsAt) : null
   const expiresAt = window?.expiresAt ? fmtDate(window.expiresAt) : null
-  if (startsAt && expiresAt) return `${startsAt} → ${expiresAt}`
+  if (startsAt && expiresAt) return `${startsAt} to ${expiresAt}`
   if (expiresAt) return `Expires ${expiresAt}`
   if (startsAt) return `Starts ${startsAt}`
   return 'Expiry date not confirmed'
-}
-
-function formatDuration (ms) {
-  const minutes = Math.max(1, Math.floor(ms / 60000))
-  const days = Math.floor(minutes / 1440)
-  const hours = Math.floor((minutes % 1440) / 60)
-  if (days > 0) return `${days}d`
-  if (hours > 0) return `${hours}h`
-  return `${minutes}m`
 }
 
 function splitByType (list) {
@@ -195,175 +371,359 @@ function splitByType (list) {
   ].filter(Boolean)
 }
 
-function bannerCountdown (b) {
-  const s = Date.parse(b.startsAt)
-  const e = Date.parse(b.endsAt)
+function itemCountdown (item) {
+  const s = Date.parse(item.startsAt)
+  const e = Date.parse(item.endsAt)
   const t = now.value
-  if (t < s) {
-    const ms = s - t
-    const d = Math.floor(ms / 86400e3)
-    const h = Math.floor(ms % 86400e3 / 3600e3)
-    const m = Math.floor(ms % 3600e3 / 60e3)
-    if (d > 0) return `starts in ${d}d ${h}h`
-    if (h > 0) return `starts in ${h}h ${m}m`
-    return `starts in ${m}m`
-  }
-  if (t <= e) {
-    return countdown(b.endsAt)
-  }
-  return 'ended'
-}
-
-function eventCountdown (e) {
-  const s = Date.parse(e.startsAt)
-  const end = Date.parse(e.endsAt)
-  const t = now.value
-  if (t < s) {
-    const ms = s - t
-    const d = Math.floor(ms / 86400e3)
-    const h = Math.floor(ms % 86400e3 / 3600e3)
-    const m = Math.floor(ms % 3600e3 / 60e3)
-    if (d > 0) return `starts in ${d}d ${h}h`
-    if (h > 0) return `starts in ${h}h ${m}m`
-    return `starts in ${m}m`
-  }
-  if (t <= end) {
-    return countdown(e.endsAt)
-  }
+  if (t < s) return `starts in ${formatShortDuration(s - t)}`
+  if (t <= e) return countdown(item.endsAt)
   return 'ended'
 }
 
 function getArtFallback (img) {
-  if (!img) return `/game-hub/art/${active.value}.jpg`
-  // Remote art is proxied: game CDNs reject hotlinked <img> requests.
+  const fallbackId = isOverview.value ? GAMES[0].id : active.value
+  if (!img) return `/game-hub/art/${fallbackId}.jpg`
   return img.startsWith('http') ? `/game-hub/api/img?u=${encodeURIComponent(img)}` : img
 }
 
-function onImgError (e) {
-  const fallback = `/game-hub/art/${active.value}.jpg`
-  if (e.target && !e.target.src.endsWith(fallback)) {
-    e.target.src = fallback
+function onImgError (event) {
+  const el = event.target
+  const fallbackId = isOverview.value ? GAMES[0].id : active.value
+  const fallback = `/game-hub/art/${fallbackId}.jpg`
+  if (el && !el.dataset.fallbackApplied) {
+    el.dataset.fallbackApplied = 'true'
+    el.src = fallback
   }
 }
 </script>
 
 <template>
-  <Html lang="en">
-    <NuxtLayout>
-      <div class="stars" aria-hidden="true">
-        <span
-          v-for="s in stars"
-          :key="s.id"
-          class="star"
-          :style="{
-            left: `${s.x}%`,
-            top: `${s.y}%`,
-            width: `${s.size}px`,
-            height: `${s.size}px`,
-            '--tw-dur': `${s.dur}s`,
-            '--tw-delay': `${s.delay}s`,
-            opacity: s.opacity
-          }"
-        />
-      </div>
+  <NuxtLayout>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-      <nav class="nav">
-        <div class="nav-inner">
-          <a href="/game-hub/" class="brand">
-            <span class="brand-dot"></span>
-            <span>Lyravein <span class="brand-sub">Game Hub</span></span>
-          </a>
-          <div class="nav-links">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/game-hub/" class="brand" aria-label="Lyravein Game Hub home">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span class="brand-name">Lyravein</span>
+          <span class="brand-sub">Game Hub</span>
+        </a>
+
+        <nav class="nav-desktop" aria-label="Section navigation">
+          <template v-if="isOverview">
+            <a href="#ending-soon" class="nav-link">Deadlines</a>
+            <a href="#all-codes" class="nav-link">Codes</a>
+            <a href="#roster" class="nav-link">Roster</a>
+          </template>
+          <template v-else>
             <a href="#version" class="nav-link">Version</a>
             <a href="#banners" class="nav-link">Banners</a>
             <a href="#events" class="nav-link">Events</a>
             <a href="#codes" class="nav-link">Codes</a>
             <a href="#news" class="nav-link">News</a>
-            <a href="https://lyravein.my.id/" class="nav-link nav-external" target="_blank" rel="noopener">Portfolio ↗</a>
-          </div>
+          </template>
+          <a href="https://lyravein.my.id/" class="nav-portfolio">Portfolio</a>
+        </nav>
+
+        <button
+          ref="menuToggleRef"
+          type="button"
+          class="menu-toggle"
+          :aria-expanded="String(menuOpen)"
+          aria-controls="mobile-drawer"
+          @click="menuOpen = !menuOpen"
+        >
+          {{ menuOpen ? 'Close' : 'Menu' }}
+        </button>
+      </div>
+
+      <nav
+        id="mobile-drawer"
+        class="mobile-drawer"
+        aria-label="Mobile navigation"
+        :hidden="!menuOpen"
+      >
+        <div class="mobile-drawer-inner">
+          <template v-if="isOverview">
+            <a href="#ending-soon" @click="closeMenu(false)">Ending Soon <span>01</span></a>
+            <a href="#all-codes" @click="closeMenu(false)">Active Codes <span>02</span></a>
+            <a href="#roster" @click="closeMenu(false)">All Games Roster <span>03</span></a>
+          </template>
+          <template v-else>
+            <a href="#version" @click="closeMenu(false)">Version <span>01</span></a>
+            <a href="#banners" @click="closeMenu(false)">Banners <span>02</span></a>
+            <a href="#events" @click="closeMenu(false)">Events <span>03</span></a>
+            <a href="#codes" @click="closeMenu(false)">Redeem Codes <span>04</span></a>
+            <a href="#news" @click="closeMenu(false)">Announcements <span>05</span></a>
+          </template>
+          <a href="https://lyravein.my.id/" @click="closeMenu(false)">Main Portfolio <span>lyravein.my.id</span></a>
         </div>
       </nav>
+    </header>
 
-      <main class="wrap">
-        <div v-if="error" class="feed-error" role="alert">
-          Unable to load game telemetry. Redeem codes could not be refreshed—please try again later.
-        </div>
-        <section class="hero">
-          <div class="hero-eyebrow">
-            <span class="eyebrow-dot"></span>
-            Live Tracker // Multi-Game Radar
+    <main id="main" class="shell">
+      <div v-if="error" class="feed-error" role="alert">
+        <span>Unable to load live game feeds right now. Please try refreshing.</span>
+        <button type="button" class="btn-copy" @click="refresh()">Retry</button>
+      </div>
+
+      <section class="hero" aria-labelledby="hub-title">
+        <div class="hero-top">
+          <div>
+            <p class="hero-kicker">Multi-Game Schedule &amp; Feed Tracker / UTC+7</p>
+            <h1 id="hub-title">Live game schedules, <em>in one place.</em></h1>
           </div>
-          <h1>Live game info, <span class="hero-gradient">in one place.</span></h1>
-          <p class="lead">Real-time banners, active events, reward overviews, and version schedules across your roster.</p>
-          <div class="games-bar" role="tablist" aria-label="Select Game">
-            <button
-              v-for="g in GAMES"
-              :key="g.id"
-              class="game-tab"
-              :class="{ active: g.id === active }"
-              role="tab"
-              :aria-selected="g.id === active"
-              @click="active = g.id"
+          <p class="hero-lead">
+            Active banners, timed events, server resets, redeem codes, and official announcements across five live-service games.
+          </p>
+        </div>
+
+        <div class="games-bar" role="tablist" aria-label="Select game or overview">
+          <button
+            v-for="(tab, idx) in TABS"
+            :id="`tab-${tab.id}`"
+            :key="tab.id"
+            :ref="el => { if (el) tabRefs[idx] = el }"
+            type="button"
+            class="game-tab"
+            :class="{ active: tab.id === active }"
+            role="tab"
+            :aria-selected="String(tab.id === active)"
+            aria-controls="game-panel"
+            :tabindex="tab.id === active ? 0 : -1"
+            @click="selectTab(tab.id)"
+            @keydown="onTabKeydown($event, idx)"
+          >
+            <span>{{ tab.name }}</span>
+            <span v-if="tab.id === 'overview' && endingSoonItems.isUrgentWindow" class="tab-count">
+              ({{ endingSoonItems.items.length }})
+            </span>
+            <span v-else-if="tab.id !== 'overview' && gameActiveCount(tab.id) > 0" class="tab-count">
+              ({{ gameActiveCount(tab.id) }})
+            </span>
+          </button>
+        </div>
+
+        <div v-if="!isOverview && feed && !error" class="summary-strip" aria-label="Active game overview">
+          <a href="#version" class="summary-cell">
+            <span class="summary-key">Version</span>
+            <span class="summary-val">{{ versionSummary }}</span>
+          </a>
+          <a href="#banners" class="summary-cell">
+            <span class="summary-key">Banners</span>
+            <span class="summary-val">{{ ongoingBanners.length }} live / {{ upcomingBanners.length }} next</span>
+          </a>
+          <a href="#events" class="summary-cell">
+            <span class="summary-key">Events</span>
+            <span class="summary-val">{{ ongoingEvents.length }} active</span>
+          </a>
+          <a href="#codes" class="summary-cell">
+            <span class="summary-key">Redeem Codes</span>
+            <span class="summary-val">{{ redeemCodes.length }} active</span>
+          </a>
+          <div class="summary-cell">
+            <span class="summary-key">Daily Reset ({{ resetInfo.label }})</span>
+            <span class="summary-val">in {{ resetInfo.dailyIn }}</span>
+          </div>
+          <div class="summary-cell">
+            <span class="summary-key">Weekly Reset</span>
+            <span class="summary-val">in {{ resetInfo.weeklyIn }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CROSS-GAME OVERVIEW TAB ================= -->
+      <div
+        v-if="isOverview && data && !error"
+        id="game-panel"
+        role="tabpanel"
+        aria-labelledby="tab-overview"
+      >
+        <section id="ending-soon" class="block" aria-labelledby="heading-ending-soon">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">01 / RADAR</span>
+              <h2 id="heading-ending-soon" class="section-title">
+                {{ endingSoonItems.isUrgentWindow ? 'Ending Within 72 Hours' : 'Next Upcoming Deadlines' }}
+              </h2>
+            </div>
+            <span class="section-meta">{{ endingSoonItems.items.length }} tracked across 5 games</span>
+          </div>
+
+          <div v-if="endingSoonItems.items.length" class="overview-grid">
+            <article
+              v-for="item in endingSoonItems.items"
+              :key="item.key"
+              class="urgent-card"
+              :class="{ 'urgent-card--soon': item.remainingMs <= ENDING_SOON_MS }"
             >
-              <span v-if="g.id === active" class="tab-indicator"></span>
-              {{ g.name }}
-            </button>
+              <div>
+                <div class="urgent-top">
+                  <span class="urgent-game">{{ item.gameName }}</span>
+                  <span>{{ item.kind }}</span>
+                </div>
+                <h3 class="urgent-title">{{ item.name }}</h3>
+              </div>
+              <div class="urgent-foot">
+                <span class="countdown-pill">{{ countdown(item.endsAt) }}</span>
+                <button
+                  type="button"
+                  class="check-btn"
+                  @click="selectTab(item.gameId)"
+                >
+                  Open game
+                </button>
+              </div>
+            </article>
+          </div>
+          <div v-else class="empty-row">
+            <span>No active timed banners or events right now across tracked games.</span>
           </div>
         </section>
 
-        <template v-if="feed && !error">
-          <section id="version" class="block">
-            <div class="section-header">
-              <span class="section-tag">01 / Next Version</span>
-              <h2 class="section-title">Next <em>Version</em></h2>
+        <section id="all-codes" class="block" aria-labelledby="heading-all-codes">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">02 / CODES</span>
+              <h2 id="heading-all-codes" class="section-title">Active Redeem Codes (All Games)</h2>
             </div>
-            <div
-              v-if="feed.version?.next?.startsAt"
-              class="next-version-card"
-              :style="{
-                backgroundImage: `url('${getArtFallback(feed.version.image)}')`
-              }"
+            <span class="section-meta">{{ allActiveRedeemCodes.length }} active</span>
+          </div>
+
+          <div v-if="allActiveRedeemCodes.length" class="codes-grid">
+            <article
+              v-for="code in allActiveRedeemCodes"
+              :key="code.checkKey"
+              class="code-card"
+              :class="{ 'card--done': isChecked(code.checkKey) }"
             >
-              <div class="next-version-overlay">
-                <div class="next-version-top">
-                  <span class="ver-badge">
-                    <span class="pulse-dot"></span>
-                    Upcoming Major Update
-                  </span>
-                  <div class="ver-countdown-chip">
-                    <span>⏱</span>
-                    {{ countdown(feed.version.next.startsAt) }}
-                  </div>
+              <div class="code-header">
+                <span class="urgent-game">{{ code.gameName }}</span>
+                <button
+                  type="button"
+                  class="check-btn"
+                  :aria-pressed="String(isChecked(code.checkKey))"
+                  @click="toggleChecked(code.checkKey)"
+                >
+                  {{ isChecked(code.checkKey) ? 'Claimed' : 'Mark claimed' }}
+                </button>
+              </div>
+              <div class="code-value-row">
+                <code class="code-value">{{ code.code }}</code>
+                <button
+                  type="button"
+                  class="btn-copy"
+                  :aria-label="`Copy redeem code ${code.code}`"
+                  @click="copyCode(code.code)"
+                >
+                  {{ copiedCode === code.code ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
+              <div v-if="code.rewards?.length" class="chips">
+                <span v-for="reward in code.rewards" :key="reward" class="chip-reward">{{ reward }}</span>
+              </div>
+            </article>
+          </div>
+          <div v-else class="empty-row">
+            <span>No active redeem codes across the five games right now.</span>
+          </div>
+        </section>
+
+        <section id="roster" class="block" aria-labelledby="heading-roster">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">03 / ROSTER</span>
+              <h2 id="heading-roster" class="section-title">All Tracked Games &amp; Daily Resets</h2>
+            </div>
+            <span class="section-meta">5 games</span>
+          </div>
+
+          <div class="roster-table">
+            <button
+              v-for="row in rosterOverview"
+              :key="row.id"
+              type="button"
+              class="roster-row"
+              @click="selectTab(row.id)"
+            >
+              <span class="roster-name">{{ row.name }}</span>
+              <span class="roster-stat">{{ row.liveBanners }} live banners / {{ row.liveEvents }} events</span>
+              <span class="roster-stat">Patch: {{ row.version }}</span>
+              <span class="roster-stat">Reset in {{ row.dailyIn }} ({{ row.resetLabel }})</span>
+              <span class="roster-open">Inspect</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= SINGLE GAME TAB ================= -->
+      <div
+        v-else-if="feed && !error"
+        id="game-panel"
+        role="tabpanel"
+        :aria-labelledby="`tab-${active}`"
+      >
+        <section id="version" class="block" aria-labelledby="heading-version">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">01 / VERSION</span>
+              <h2 id="heading-version" class="section-title">Next Version</h2>
+            </div>
+            <span v-if="feed.version?.current" class="section-meta">Current: {{ formatVer(feed.version.current) }}</span>
+          </div>
+
+          <div
+            v-if="feed.version?.next?.startsAt"
+            class="version-card"
+            :style="{ backgroundImage: `url('${getArtFallback(feed.version.image)}')` }"
+          >
+            <div class="version-overlay">
+              <div class="version-top">
+                <span class="status-label">
+                  <span class="status-dot status-dot--upcoming" aria-hidden="true" />
+                  Upcoming Update
+                </span>
+                <span class="version-countdown">{{ countdown(feed.version.next.startsAt) }}</span>
+              </div>
+              <div class="version-main">
+                <div class="version-numbers">
+                  <span>{{ feed.version.current ? formatVer(feed.version.current) : 'Current' }}</span>
+                  <span class="version-arrow" aria-hidden="true">-&gt;</span>
+                  <span>{{ feed.version.next.number === 'TBA' ? 'Next Update' : formatVer(feed.version.next.number) }}</span>
                 </div>
-                <div class="ver-main-row">
-                  <div class="ver-numbers">
-                    <span>{{ feed.version.current ? `v${feed.version.current}` : 'Current' }}</span>
-                    <span class="ver-arrow">→</span>
-                    <span>v{{ feed.version.next.number }}</span>
-                  </div>
-                  <div class="ver-meta-group">
-                    <span class="ver-date">{{ fmtDate(feed.version.next.startsAt) }}</span>
-                  </div>
-                </div>
+                <span class="version-date">{{ fmtDate(feed.version.next.startsAt) }}</span>
               </div>
             </div>
-            <div v-else class="empty-box">
-              <span class="empty-icon">✦</span>
-              Next version schedule is not yet confirmed.
-            </div>
-          </section>
+          </div>
 
-          <section id="banners" class="block">
-            <div class="section-header">
-              <span class="section-tag">02 / Banners</span>
-              <h2 class="section-title">Character &amp; Weapon <em>Banners</em></h2>
-            </div>
+          <div v-else class="empty-row">
+            <span>Next version release date for {{ activeGame.name }} has not been announced yet.</span>
+            <span v-if="feed.version?.current" class="section-meta">Current patch: {{ formatVer(feed.version.current) }}</span>
+          </div>
+        </section>
 
-            <div v-for="sec in bannerSections" :key="sec.key" class="banner-group">
-              <div class="group-title">
-                <span v-if="sec.key === 'ongoing'" class="pulse-dot"></span>
-                <span v-else class="calendar-icon">⏳</span>
-                <h3>{{ sec.title }}</h3>
+        <section id="banners" class="block" aria-labelledby="heading-banners">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">02 / BANNERS</span>
+              <h2 id="heading-banners" class="section-title">Character &amp; Weapon Banners</h2>
+            </div>
+            <span class="section-meta">{{ ongoingBanners.length + upcomingBanners.length }} tracked</span>
+          </div>
+
+          <template v-if="ongoingBanners.length || upcomingBanners.length">
+            <div v-for="sec in bannerSections" :key="sec.key" class="phase-group">
+              <div class="phase-head">
+                <h3 class="phase-title">
+                  <span
+                    class="status-dot"
+                    :class="sec.key === 'ongoing' ? 'status-dot--live' : 'status-dot--upcoming'"
+                    aria-hidden="true"
+                  />
+                  {{ sec.title }} ({{ sec.items.length }})
+                </h3>
               </div>
 
               <template v-if="sec.items.length">
@@ -372,21 +732,32 @@ function onImgError (e) {
                     <span>{{ sub.label }}</span>
                   </div>
                   <div class="grid">
-                    <div v-for="b in sub.items" :key="b.name + b.startsAt" class="card">
+                    <article v-for="b in sub.items" :key="b.name + b.startsAt" class="card">
                       <div class="card-media">
                         <img
                           :src="getArtFallback(b.image)"
                           :alt="b.name"
+                          width="640"
+                          height="360"
                           loading="lazy"
                           @error="onImgError"
-                        />
-                        <div class="card-media-fade"></div>
+                        >
+                        <div class="card-media-fade" aria-hidden="true" />
                         <div class="card-badges">
-                          <span class="tag" :class="b.type">{{ b.type }}</span>
-                          <span v-if="b.source === 'vision-extracted'" class="badge badge-vision" title="Extracted from official promo image via Vision AI">
-                            ✦ AI Radar
+                          <span class="badge-cluster">
+                            <span class="media-pill">{{ b.type }}</span>
+                            <span
+                              v-if="b.source === 'vision-extracted'"
+                              class="media-pill media-pill--vision"
+                              title="Extracted from official promo artwork"
+                            >
+                              AI Radar
+                            </span>
                           </span>
-                          <span class="badge" :class="sec.key === 'ongoing' ? 'badge-ongoing' : 'badge-upcoming'">
+                          <span
+                            class="media-pill"
+                            :class="sec.key === 'ongoing' ? 'media-pill--ongoing' : 'media-pill--upcoming'"
+                          >
                             {{ sec.title }}
                           </span>
                         </div>
@@ -400,66 +771,103 @@ function onImgError (e) {
                                 v-if="f.image"
                                 :src="getArtFallback(f.image)"
                                 :alt="f.name"
+                                width="20"
+                                height="20"
                                 class="chip-avatar"
                                 loading="lazy"
                                 @error="e => e.target.remove()"
-                              />
+                              >
                               {{ f.name || f }}
                             </span>
                           </div>
                         </div>
-                        <div class="banner-bottom">
-                          <div class="meta-dates">{{ fmtDate(b.startsAt) }} → {{ fmtDate(b.endsAt) }}</div>
-                          <div
-                            class="countdown-badge"
-                            :class="sec.key === 'ongoing' ? 'ongoing' : 'upcoming'"
+                        <div class="card-foot">
+                          <span class="meta-dates">{{ fmtDate(b.startsAt) }} to {{ fmtDate(b.endsAt) }}</span>
+                          <span
+                            class="countdown-pill"
+                            :class="sec.key === 'ongoing' ? '' : 'countdown-pill--upcoming'"
                           >
-                            {{ bannerCountdown(b) }}
-                          </div>
+                            {{ itemCountdown(b) }}
+                          </span>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   </div>
                 </template>
               </template>
-              <div v-else class="empty-box">
-                <span class="empty-icon">✦</span>
-                {{ sec.empty }}
-              </div>
+              <p v-else class="empty-inline">{{ sec.empty }}</p>
             </div>
-          </section>
+          </template>
 
-          <section id="events" class="block">
-            <div class="section-header">
-              <span class="section-tag">03 / Activities</span>
-              <h2 class="section-title">Events &amp; <em>Activities</em></h2>
+          <div v-else class="empty-row">
+            <span>No active or upcoming banners are currently scheduled for {{ activeGame.name }}.</span>
+          </div>
+        </section>
+
+        <section id="events" class="block" aria-labelledby="heading-events">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">03 / EVENTS</span>
+              <h2 id="heading-events" class="section-title">Events &amp; Activities</h2>
             </div>
+            <span class="section-meta">{{ ongoingEvents.length + upcomingEvents.length }} tracked</span>
+          </div>
 
-            <div v-for="sec in eventSections" :key="sec.key" class="banner-group">
-              <div class="group-title">
-                <span v-if="sec.key === 'ongoing'" class="pulse-dot"></span>
-                <span v-else class="calendar-icon">⏳</span>
-                <h3>{{ sec.title }}</h3>
+          <template v-if="ongoingEvents.length || upcomingEvents.length">
+            <div v-for="sec in eventSections" :key="sec.key" class="phase-group">
+              <div class="phase-head">
+                <h3 class="phase-title">
+                  <span
+                    class="status-dot"
+                    :class="sec.key === 'ongoing' ? 'status-dot--live' : 'status-dot--upcoming'"
+                    aria-hidden="true"
+                  />
+                  {{ sec.title }} ({{ sec.items.length }})
+                </h3>
               </div>
 
               <div v-if="sec.items.length" class="grid">
-                <div v-for="e in sec.items" :key="e.name + e.startsAt" class="card">
+                <article
+                  v-for="e in sec.items"
+                  :key="e.name + e.startsAt"
+                  class="card"
+                  :class="{ 'card--done': isChecked(`event:${active}:${e.name}:${e.startsAt}`) }"
+                >
                   <div class="card-media">
                     <img
                       :src="getArtFallback(e.image)"
                       :alt="e.name"
+                      width="640"
+                      height="360"
                       loading="lazy"
                       @error="onImgError"
-                    />
-                    <div class="card-media-fade"></div>
+                    >
+                    <div class="card-media-fade" aria-hidden="true" />
                     <div class="card-badges">
-                      <span v-if="e.source === 'vision-extracted'" class="badge badge-vision" title="Extracted from official promo image via Vision AI">
-                        ✦ AI Radar
+                      <span class="badge-cluster">
+                        <span
+                          class="media-pill"
+                          :class="sec.key === 'ongoing' ? 'media-pill--ongoing' : 'media-pill--upcoming'"
+                        >
+                          {{ sec.title }} Event
+                        </span>
+                        <span
+                          v-if="e.source === 'vision-extracted'"
+                          class="media-pill media-pill--vision"
+                          title="Extracted from official promo artwork"
+                        >
+                          AI Radar
+                        </span>
                       </span>
-                      <span class="badge" :class="sec.key === 'ongoing' ? 'badge-ongoing' : 'badge-upcoming'">
-                        {{ sec.title }} Event
-                      </span>
-                      <a v-if="e.url" :href="e.url" target="_blank" rel="noopener" class="event-link">Details ↗</a>
+                      <a
+                        v-if="e.url"
+                        :href="e.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="event-link"
+                      >
+                        Details
+                      </a>
                     </div>
                   </div>
                   <div class="card-body">
@@ -469,172 +877,203 @@ function onImgError (e) {
                         <span v-for="r in e.rewards" :key="r" class="chip-reward">{{ r }}</span>
                       </div>
                     </div>
-                    <div class="banner-bottom">
-                      <div class="meta-dates">{{ fmtDate(e.startsAt) }} → {{ fmtDate(e.endsAt) }}</div>
-                      <div
-                        class="countdown-badge"
-                        :class="sec.key === 'ongoing' ? 'ongoing' : 'upcoming'"
-                      >
-                        {{ eventCountdown(e) }}
+                    <div class="card-foot">
+                      <span class="meta-dates">{{ fmtDate(e.startsAt) }} to {{ fmtDate(e.endsAt) }}</span>
+                      <div class="card-actions-inline">
+                        <span
+                          class="countdown-pill"
+                          :class="sec.key === 'ongoing' ? '' : 'countdown-pill--upcoming'"
+                        >
+                          {{ itemCountdown(e) }}
+                        </span>
+                        <button
+                          type="button"
+                          class="check-btn"
+                          :aria-pressed="String(isChecked(`event:${active}:${e.name}:${e.startsAt}`))"
+                          @click="toggleChecked(`event:${active}:${e.name}:${e.startsAt}`)"
+                        >
+                          {{ isChecked(`event:${active}:${e.name}:${e.startsAt}`) ? 'Done' : 'Mark done' }}
+                        </button>
                       </div>
                     </div>
                   </div>
-                </div>
+                </article>
               </div>
-              <div v-else class="empty-box">
-                <span class="empty-icon">✦</span>
-                {{ sec.empty }}
-              </div>
+              <p v-else class="empty-inline">{{ sec.empty }}</p>
             </div>
-          </section>
+          </template>
 
-          <section id="codes" class="block">
-            <div class="section-header">
-              <span class="section-tag">04 / Redeem Codes</span>
-              <h2 class="section-title">Active <em>Redeem Codes</em></h2>
+          <div v-else class="empty-row">
+            <span>No active or upcoming timed events are currently listed for {{ activeGame.name }}.</span>
+          </div>
+        </section>
+
+        <section id="codes" class="block" aria-labelledby="heading-codes">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">04 / CODES</span>
+              <h2 id="heading-codes" class="section-title">Active Redeem Codes</h2>
             </div>
+            <span class="section-meta">{{ redeemCodes.length }} available</span>
+          </div>
 
-            <div class="codes-sync" :class="redeemSyncState" role="status">
-              <span class="codes-sync-dot" aria-hidden="true"></span>
-              <span v-if="redeemSyncState === 'stale'">Source stale / using fallback data</span>
-              <span v-else-if="redeemSyncState === 'manual'">Community / manual verification</span>
-              <span v-else-if="redeemSyncState === 'not-configured'">Community / manual verification</span>
-              <span v-else-if="redeemSyncState === 'ok'">Redeem source up to date</span>
-              <span v-else>Redeem sync status unavailable</span>
-              <span class="codes-sync-time">
-                · Last sync: {{ redeemSyncTime || feedSyncTime || 'never' }}
-              </span>
-              <span v-if="redeemSyncState === 'manual' || redeemSyncState === 'not-configured'" class="codes-sync-note">
-                · Codes are verified manually
-              </span>
-            </div>
+          <div class="codes-sync" :class="redeemSyncState" role="status">
+            <span
+              class="status-dot"
+              :class="redeemSyncState === 'ok' ? 'status-dot--live' : redeemSyncState === 'manual' ? 'status-dot--upcoming' : ''"
+              aria-hidden="true"
+            />
+            <span v-if="redeemSyncState === 'stale'">Automatic code source temporarily unavailable (showing fallback)</span>
+            <span v-else-if="redeemSyncState === 'ok'">Automatic redeem feed synced</span>
+            <span v-else>Community and manual verification</span>
+            <span>/ Checked {{ redeemSyncTime || feedSyncTime || 'recently' }}</span>
+          </div>
 
-            <div v-if="redeemCodes.length" class="codes-grid">
-              <article v-for="code in redeemCodes" :key="code.key + (code.source?.name || '')" class="code-card">
-                <div class="code-header">
-                  <span class="status-badge" :class="code.status">{{ code.statusLabel }}</span>
+          <div v-if="redeemCodes.length" class="codes-grid">
+            <article
+              v-for="code in redeemCodes"
+              :key="code.key + (code.source?.name || '')"
+              class="code-card"
+              :class="{ 'card--done': isChecked(code.checkKey) }"
+            >
+              <div class="code-header">
+                <span class="status-badge" :class="code.status">{{ code.statusLabel }}</span>
+                <div class="card-actions-inline">
                   <span v-if="code.regions.length" class="code-regions">
                     <span v-for="region in code.regions" :key="region" class="region-badge">{{ region }}</span>
                   </span>
-                </div>
-
-                <div class="code-value-row">
-                  <code class="code-value">{{ code.code }}</code>
                   <button
                     type="button"
-                    class="code-copy-btn"
-                    :aria-label="`Copy redeem code ${code.code}`"
-                    @click="copyCode(code.code)"
+                    class="check-btn"
+                    :aria-pressed="String(isChecked(code.checkKey))"
+                    @click="toggleChecked(code.checkKey)"
                   >
-                    {{ copiedCode === code.code ? 'Copied!' : 'Copy' }}
+                    {{ isChecked(code.checkKey) ? 'Claimed' : 'Mark claimed' }}
                   </button>
                 </div>
+              </div>
 
-                <div v-if="code.verifiedAt" class="code-verified">
-                  Verified {{ code.verifiedAt }}
-                </div>
-
-                <div v-if="code.windows.length" class="code-windows">
-                  <div v-for="(window, index) in code.windows" :key="window.region + index" class="code-window">
-                    <span class="code-window-region">{{ window.region || 'Unspecified region' }}</span>
-                    <span class="code-window-timing">{{ window.timing }}</span>
-                    <span class="code-window-dates">{{ window.dateRange }}</span>
-                  </div>
-                </div>
-                <div v-else class="code-window code-window-unverified">
-                  <span>Expiry not confirmed</span>
-                </div>
-
-                <div v-if="code.rewards.length" class="rewards-list" aria-label="Rewards">
-                  <span v-for="reward in code.rewards" :key="reward" class="reward-pill">{{ reward }}</span>
-                </div>
-
-                <a
-                  v-if="code.source?.url"
-                  class="code-source"
-                  :href="code.source.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
+              <div class="code-value-row">
+                <code class="code-value">{{ code.code }}</code>
+                <button
+                  type="button"
+                  class="btn-copy"
+                  :aria-label="`Copy redeem code ${code.code}`"
+                  @click="copyCode(code.code)"
                 >
-                  {{ code.source.name || 'Primary source' }} ↗
-                </a>
-                <span v-else class="code-source code-source-unverified">Source unavailable</span>
-              </article>
-            </div>
-            <div v-else class="empty-box codes-empty">
-              <span class="empty-icon" aria-hidden="true">✦</span>
-              No active redeem codes right now.
-            </div>
-          </section>
+                  {{ copiedCode === code.code ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
 
-          <section id="news" class="block">
-            <div class="section-header">
-              <span class="section-tag">05 / Announcements</span>
-              <h2 class="section-title">Latest <em>Announcements</em></h2>
-            </div>
-            <div v-if="feed.news.length" class="grid">
+              <p v-if="code.verifiedAt" class="meta-dates">Verified {{ code.verifiedAt }}</p>
+
+              <div v-if="code.windows.length" class="code-windows">
+                <div v-for="(window, index) in code.windows" :key="(window.region || 'r') + index" class="code-window">
+                  <span class="code-window-region">{{ window.region || 'Global' }}</span>
+                  <span class="code-window-timing">{{ window.timing }}</span>
+                  <span>{{ window.dateRange }}</span>
+                </div>
+              </div>
+              <p v-else class="meta-dates">Expiry date not confirmed</p>
+
+              <div v-if="code.rewards.length" class="chips" aria-label="Rewards">
+                <span v-for="reward in code.rewards" :key="reward" class="chip-reward">{{ reward }}</span>
+              </div>
+
               <a
-                v-for="n in feed.news"
-                :key="n.url"
-                :href="n.url"
+                v-if="code.source?.url"
+                class="code-source"
+                :href="code.source.url"
                 target="_blank"
-                rel="noopener"
-                class="card news-card"
+                rel="noopener noreferrer"
               >
-                <div class="card-media">
-                  <img
-                    :src="getArtFallback(n.image)"
-                    :alt="n.title"
-                    loading="lazy"
-                    @error="onImgError"
-                  />
-                  <div class="card-media-fade"></div>
-                </div>
-                <div class="card-body">
-                  <h3>{{ n.title }}</h3>
-                  <div class="news-meta-row">
-                    <span>{{ fmtDate(n.publishedAt) }}</span>
-                    <span class="news-link-hint">Read ↗</span>
-                  </div>
-                </div>
+                Source: {{ code.source.name || 'Official notice' }}
               </a>
-            </div>
-            <div v-else class="empty-box">
-              <span class="empty-icon">✦</span>
-              No news items available yet.
-            </div>
-          </section>
-        </template>
-        <div v-else-if="!error" class="empty-box">
-          <span class="empty-icon">✦</span>
-          Loading game telemetry...
-        </div>
-      </main>
+              <span v-else class="meta-dates">Source unavailable</span>
+            </article>
+          </div>
 
-      <footer class="footer">
-        <div class="footer-inner">
-          <div class="footer-sync">
-            <span class="footer-sync-dot"></span>
-            Last synced: {{ data?.syncedAt ? fmtDate(data.syncedAt) : 'never' }}
+          <div v-else class="empty-row">
+            <span>No active redeem codes for {{ activeGame.name }} right now.</span>
           </div>
-          <div class="footer-links">
-            <a href="https://lyravein.my.id/">Main Portfolio</a>
-            <span>·</span>
-            <a href="#version">Version</a>
-            <span>·</span>
-            <a href="#banners">Banners</a>
-            <span>·</span>
-            <a href="#events">Events</a>
-            <span>·</span>
-            <a href="#codes">Codes</a>
-            <span>·</span>
-            <a href="#news">News</a>
+        </section>
+
+        <section id="news" class="block" aria-labelledby="heading-news">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-tag">05 / NEWS</span>
+              <h2 id="heading-news" class="section-title">Latest Announcements</h2>
+            </div>
+            <span class="section-meta">Last 5 days ({{ feed.news.length }})</span>
           </div>
-          <div class="footer-note">
-            Data sourced from official game feeds, wikis, and game APIs (best-effort).
+
+          <div v-if="feed.news.length" class="grid">
+            <a
+              v-for="n in feed.news"
+              :key="n.url"
+              :href="n.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card news-card"
+            >
+              <div class="card-media">
+                <img
+                  :src="getArtFallback(n.image)"
+                  :alt="n.title"
+                  width="640"
+                  height="360"
+                  loading="lazy"
+                  @error="onImgError"
+                >
+                <div class="card-media-fade" aria-hidden="true" />
+              </div>
+              <div class="card-body">
+                <h3>{{ n.title }}</h3>
+                <div class="card-foot">
+                  <span class="meta-dates">{{ fmtDate(n.publishedAt) }}</span>
+                  <span class="news-hint">Read notice</span>
+                </div>
+              </div>
+            </a>
           </div>
+
+          <div v-else class="empty-row">
+            <span>No official announcements published in the last 5 days for {{ activeGame.name }}.</span>
+          </div>
+        </section>
+      </div>
+
+      <div v-else-if="!error" class="empty-row">
+        <span>Loading live game feeds...</span>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-meta">
+          <span class="footer-sync">
+            <span class="status-dot status-dot--live" aria-hidden="true" />
+            Last synced: {{ data?.syncedAt ? fmtDate(data.syncedAt) : 'never' }} (WIB)
+          </span>
+          <span>Data sourced from official game feeds, wikis, and public APIs.</span>
         </div>
-      </footer>
-    </NuxtLayout>
-  </Html>
+
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="https://lyravein.my.id/">Main Portfolio</a>
+          <template v-if="isOverview">
+            <a href="#ending-soon">Deadlines</a>
+            <a href="#all-codes">Codes</a>
+            <a href="#roster">Roster</a>
+          </template>
+          <template v-else>
+            <a href="#version">Version</a>
+            <a href="#banners">Banners</a>
+            <a href="#events">Events</a>
+            <a href="#codes">Codes</a>
+            <a href="#news">News</a>
+          </template>
+        </nav>
+      </div>
+    </footer>
+  </NuxtLayout>
 </template>

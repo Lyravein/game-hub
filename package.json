@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "sync": "node scripts/sync.js",
     "test": "node --test tests/",
     "nte:arc": "node scripts/local/prydwen-nte.js"
   },

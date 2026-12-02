@@ -2,239 +2,322 @@
   "gameId": "zzz",
   "gameName": "Zenless Zone Zero",
   "version": {
-    "current": "3.3",
-    "next": {
-      "number": "3.4",
-      "startsAt": "2026-11-26T03:00:00.000Z"
-    }
+    "current": "3.4"
   },
   "banners": [
     {
       "type": "character",
-      "name": "Into the Flames of Life",
-      "startsAt": "2026-10-19T06:00:08.000Z",
-      "endsAt": "2026-11-11T11:59:00.000Z",
+      "name": "Burning Night Into Day",
+      "startsAt": "2026-11-30T04:10:06.000Z",
+      "endsAt": "2027-01-12T06:59:00.000Z",
       "featured": [
-        "Phoenix"
+        "Sunbringer"
       ],
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/0/53161fb7a065d0d77b7e2a0b5f4954ab_2137834943334231194.png"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/28/0/a3ee37594118498cfa28b8579ccee7aa_3398195502407072173.jpeg"
     },
     {
       "type": "weapon",
-      "name": "Plume of Rebirth",
-      "startsAt": "2026-10-19T06:00:08.000Z",
-      "endsAt": "2026-11-11T11:59:00.000Z",
+      "name": "Dragonfire Mirage",
+      "startsAt": "2026-11-30T04:10:06.000Z",
+      "endsAt": "2027-01-12T06:59:00.000Z",
       "featured": [
-        "Plume of Rebirth"
+        "Dragonfire Mirage"
       ],
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/0/953e970ff1219261858e83b974aae49c_1301481997602712761.png"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/28/0/6fa8631ac1b8f4c43fc40aeed0e0f1c4_4106695439461171486.jpeg"
     },
     {
       "type": "character",
-      "name": "Graceful Gale",
-      "startsAt": "2026-10-19T06:00:08.000Z",
-      "endsAt": "2026-11-11T11:59:00.000Z",
+      "name": "Radiant Timbre",
+      "startsAt": "2026-11-30T04:10:06.000Z",
+      "endsAt": "2027-01-12T06:59:00.000Z",
       "featured": [
-        "Velina"
+        "Robin"
       ],
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/0/ab52894afd4dadd30202f7732cdc6614_342236792291687595.png"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/28/0/6eeae8cd3b9cba2d4f86014272e6f3a9_4917099897843691780.jpeg"
     },
     {
       "type": "weapon",
-      "name": "Joyau Dore",
-      "startsAt": "2026-10-19T06:00:08.000Z",
-      "endsAt": "2026-11-11T11:59:00.000Z",
+      "name": "Iridescent Starsong",
+      "startsAt": "2026-11-30T04:10:06.000Z",
+      "endsAt": "2027-01-12T06:59:00.000Z",
       "featured": [
-        "Joyau Dore"
+        "Iridescent Starsong"
       ],
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/0/65a233370b433c1b7d3126ad5155188b_2269549401582863875.png"
-    },
-    {
-      "type": "character",
-      "name": "Answers in the Wind",
-      "image": "/game-hub/art/banners/zzz-severian.webp",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-01T03:59:00.000Z",
-      "featured": [
-        "Severian"
-      ]
-    },
-    {
-      "type": "character",
-      "name": "Outlier of Prodigies",
-      "image": "/game-hub/art/banners/zzz-severian.webp",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-01T03:59:00.000Z",
-      "featured": [
-        "Norma"
-      ]
-    },
-    {
-      "type": "weapon",
-      "name": "Incarcerating Grip",
-      "image": "/game-hub/art/banners/zzz-wengine-p2.webp",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-01T03:59:00.000Z",
-      "featured": [
-        "Incarcerating Grip"
-      ]
-    },
-    {
-      "type": "weapon",
-      "name": "Chief Sidekick",
-      "image": "/game-hub/art/banners/zzz-wengine-p2.webp",
-      "startsAt": "2026-11-11T04:00:00.000Z",
-      "endsAt": "2026-12-01T03:59:00.000Z",
-      "featured": [
-        "Chief Sidekick"
-      ]
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/28/0/e02bc9810c72f1295d5a6528bcd9b430_1149923327469799107.jpeg"
     }
   ],
   "events": [
     {
-      "name": "Spooky Funhouse Tales",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/19/b5f6ca3ec912bdf61e6a517ba7862229_8349168191072179160.png",
-      "startsAt": "2026-10-22T02:00:00.000Z",
-      "endsAt": "2026-11-30T03:59:00.000Z",
+      "name": "Special Visitor",
+      "startsAt": "2026-12-01T23:00:05.000Z",
+      "endsAt": "2027-02-23T21:59:00.000Z",
       "rewards": [
-        "Polychrome x800",
-        "Candlelit Scheme W-Engine",
-        "Hamster Cage Pass x1"
+        "S-Rank Agent Robin"
       ],
-      "url": "https://www.hoyolab.com/article/47142378"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/f58adb0799e1765173b079d5c7627102_5801373300835331805.png",
+      "url": "https://www.hoyolab.com/article/47619805"
     },
     {
-      "name": "Cyber Miracle Healer, on Duty!",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/24/0/969e67f4bb1267bfc91a4179d0b5608d_6657477135455808975.png",
-      "startsAt": "2026-10-28T02:00:00.000Z",
-      "endsAt": "2026-11-16T19:59:00.000Z",
+      "name": "Surprises Are on the Way",
+      "startsAt": "2027-01-01T02:00:00.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
       "rewards": [
-        "Polychrome x300",
-        "Boopon x2",
-        "Upgrade Materials"
+        "Polychrome x1,600"
       ],
-      "url": "https://www.hoyolab.com/article/47208493"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "url": "https://www.hoyolab.com/article/47627486"
     },
     {
-      "name": "All-New Program (7-Day Login)",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/19/f6fa5014416d1c86344d42034bd45f5b_4312829945717390906.png",
-      "startsAt": "2026-10-21T03:00:00.000Z",
-      "endsAt": "2026-12-01T03:59:00.000Z",
+      "name": "Lost in a Theatrical Dream",
+      "startsAt": "2026-12-01T23:00:05.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
+      "rewards": [
+        "Bangboo Pom-Pom",
+        "Polychromes",
+        "Hamster Cage Pass"
+      ],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/30/a7d0c7beef11c7c9c284e13da2796306_5122050688643266999.jpg",
+      "url": "https://www.hoyolab.com/article/47610417"
+    },
+    {
+      "name": "Starbound Rendezvous",
+      "startsAt": "2026-12-23T02:00:00.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
+      "rewards": [
+        "Polychrome x240"
+      ],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "url": "https://www.hoyolab.com/article/47627486"
+    },
+    {
+      "name": "Return to Ridu: Dreams Reborn",
+      "startsAt": "2026-12-01T23:00:05.000Z",
+      "endsAt": "2027-01-12T21:59:00.000Z",
+      "rewards": [
+        "Polychrome x340"
+      ],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/255b45b46cd337b8ffd0459d656ac0d4_5932137693305833354.jpg",
+      "url": "https://www.hoyolab.com/article/47629345"
+    },
+    {
+      "name": "Filmgoer Thank-You Gift",
+      "startsAt": "2026-12-01T23:00:05.000Z",
+      "endsAt": "2027-01-12T21:59:00.000Z",
+      "rewards": [],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/27/94d25c420b2cb27884801cb3e2659a03_6302960520357041334.jpg",
+      "url": "https://www.hoyolab.com/article/47607877"
+    },
+    {
+      "name": "Potential Hypothesis: Thundering Feather",
+      "startsAt": "2026-12-01T23:00:05.000Z",
+      "endsAt": "2027-01-12T21:59:00.000Z",
+      "rewards": [],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "url": "https://www.hoyolab.com/article/47627486"
+    },
+    {
+      "name": "All-New Program",
+      "startsAt": "2026-12-01T23:00:05.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
       "rewards": [
         "Encrypted Master Tape x10"
       ],
-      "url": "https://www.hoyolab.com/article/47142288"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/2229f1b4769f61afe518e2d512dcea7f_3837224718676714165.png",
+      "url": "https://www.hoyolab.com/article/47619881"
     },
     {
-      "name": "Chronicles of the Hobbling Crow",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/09/25/bcbfe113e368482b715768b810ec680e_1185313513823374146.jpg",
-      "startsAt": "2026-10-25T02:00:00.000Z",
-      "endsAt": "2026-11-18T03:59:00.000Z",
+      "name": "Speak Your Mind Tea Party!",
+      "startsAt": "2026-12-09T02:00:00.000Z",
+      "endsAt": "2027-01-03T19:59:00.000Z",
       "rewards": [
-        "Polychrome x300",
-        "Boopon x2",
-        "Dennies x150000"
+        "Polychromes"
       ],
-      "url": "https://www.hoyolab.com/article/46913357"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "url": "https://www.hoyolab.com/article/47627486"
     },
     {
-      "name": "Repair! Drifting Art",
-      "image": "/game-hub/art/banners/zzz-severian.webp",
-      "startsAt": "2026-11-13T02:00:00.000Z",
-      "endsAt": "2026-12-01T03:59:00.000Z",
+      "name": "Advanced Bounty: Area Patrol",
+      "startsAt": "2026-12-13T20:00:00.000Z",
+      "endsAt": "2026-12-18T19:59:00.000Z",
+      "rewards": [],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/31/caefd4127a47e3226008ead1c727ec1a_2448502966761021857.png",
+      "url": "https://www.hoyolab.com/article/47284170"
+    },
+    {
+      "name": "Unbelievable Heart!",
+      "startsAt": "2026-12-16T02:00:00.000Z",
+      "endsAt": "2027-01-03T19:59:00.000Z",
       "rewards": [
-        "Polychrome x300",
-        "Boopon x2",
-        "Dennies x150000"
+        "Polychromes"
       ],
-      "url": "https://www.hoyolab.com/article/47149468"
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "url": "https://www.hoyolab.com/article/47627486"
+    },
+    {
+      "name": "En-Nah\" Into Your Lap",
+      "startsAt": "2026-12-23T02:00:00.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
+      "rewards": [
+        "Boopon x10"
+      ],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/07/3cdc3a3970ee3efc1fc86c58f07aa229_6065658241746155142.jpg",
+      "url": "https://www.hoyolab.com/article/47376180"
+    },
+    {
+      "name": "Operation Maximum Decibels",
+      "startsAt": "2026-12-23T02:00:00.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
+      "rewards": [
+        "Polychromes"
+      ],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "url": "https://www.hoyolab.com/article/47627486"
+    },
+    {
+      "name": "Snap! Tracking Hot Topics!",
+      "startsAt": "2027-01-01T02:00:00.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
+      "rewards": [
+        "Polychromes"
+      ],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "url": "https://www.hoyolab.com/article/47627486"
+    },
+    {
+      "name": "Data Bounty: Combat Simulation",
+      "startsAt": "2027-01-06T20:00:00.000Z",
+      "endsAt": "2027-01-11T19:59:00.000Z",
+      "rewards": [],
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/21/d824455ce95fdb234359203ae02f7164_2474828965569825796.jpg",
+      "url": "https://www.hoyolab.com/article/47537269"
     }
   ],
   "news": [
     {
-      "title": "\"Cyber Miracle Healer, on Duty!\" Event Details",
-      "url": "https://www.hoyolab.com/article/47208493",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/24/4a14b3baca5930778df690b667c4a08b_1956262256247911831.png",
-      "publishedAt": "2026-10-26T04:30:07.000Z",
+      "title": "Notice & Resolution Regarding Issues with Purchasing Sunbringer's Moonlit Promenade Outfit",
+      "url": "https://www.hoyolab.com/article/47633104",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/02/7519fb11d551f379b7d9ebd34af0eca9_3888412369098851966.png",
+      "publishedAt": "2026-12-02T09:22:01.000Z",
       "category": "announcement"
     },
     {
-      "title": "Known Issues & Game Optimizations in Version 3.3 (Updating)",
-      "url": "https://www.hoyolab.com/article/47150315",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/21/a4844a7383592f90ab0681e2fe02f557_2519251645562145079.png",
-      "publishedAt": "2026-10-21T02:18:40.000Z",
+      "title": "[Polychrome Rewards] Version 3.4 HoYoverse Top-Up Center Share Event — Phase 1",
+      "url": "https://www.hoyolab.com/article/47629509",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/51828afc6b849a372a2f981f9ae48d9e_1691497593275724873.jpg",
+      "publishedAt": "2026-12-02T04:00:05.000Z",
+      "category": "event"
+    },
+    {
+      "title": "🎁 \"Return to Ridu: Dreams Reborn\" Web Event ",
+      "url": "https://www.hoyolab.com/article/47629345",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/255b45b46cd337b8ffd0459d656ac0d4_5932137693305833354.jpg",
+      "publishedAt": "2026-12-02T03:45:05.000Z",
+      "category": "event"
+    },
+    {
+      "title": "[Polychrome Rewards] Zenless Zone Zero × Honkai: Star Rail Crossover Is Now Live | Join the Discussion to Win a Comment Decoration",
+      "url": "https://www.hoyolab.com/article/47628511",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/ec2a354482401bf6537210032510b885_4945645223629277520.jpg",
+      "publishedAt": "2026-12-02T02:00:08.000Z",
+      "category": "event"
+    },
+    {
+      "title": "🎁 Version 3.3 Twitch Drops Event Now Live",
+      "url": "https://www.hoyolab.com/article/47628510",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/93c9e4b6c546aada301edb8536a6eda0_3412174027417843129.jpg",
+      "publishedAt": "2026-12-02T02:00:06.000Z",
+      "category": "event"
+    },
+    {
+      "title": "Known Issues & Game Optimizations in Version 3.4 (Updating)",
+      "url": "https://www.hoyolab.com/article/47628017",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/02/a4844a7383592f90ab0681e2fe02f557_5421478461094809639.png",
+      "publishedAt": "2026-12-02T00:21:46.000Z",
       "category": "announcement"
     },
     {
-      "title": "Version 3.3 \"Journey to the Sky\" Update Announcement",
-      "url": "https://www.hoyolab.com/article/47149468",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/20/355a3540d3fb04046a0fca4316f21417_7637900535710854353.png",
-      "publishedAt": "2026-10-20T23:00:04.000Z",
+      "title": "Version 3.4 \"The Finality of the Day\" Update Announcement",
+      "url": "https://www.hoyolab.com/article/47627486",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/973b40a9d2efdea43104dd57f731a070_5555585824551754806.jpg",
+      "publishedAt": "2026-12-01T23:00:05.000Z",
       "category": "announcement"
     },
     {
-      "title": "\"Spooky Funhouse Tales\" Event Details",
-      "url": "https://www.hoyolab.com/article/47142378",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/19/b5f6ca3ec912bdf61e6a517ba7862229_8349168191072179160.png",
-      "publishedAt": "2026-10-20T06:30:04.000Z",
+      "title": "New Arrival in \"An Outstanding Partner\"",
+      "url": "https://www.hoyolab.com/article/47620030",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/b02928519588f495141b1106bbcaaa92_357352860946852702.png",
+      "publishedAt": "2026-12-01T08:30:05.000Z",
+      "category": "announcement"
+    },
+    {
+      "title": "Version 3.4 New Eridu City Fund Details",
+      "url": "https://www.hoyolab.com/article/47619957",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/050f08d3ddf836ea559e87d56a4f1430_1650068995272395979.png",
+      "publishedAt": "2026-12-01T08:20:04.000Z",
       "category": "announcement"
     },
     {
       "title": "\"All-New Program\" Event Details",
-      "url": "https://www.hoyolab.com/article/47142288",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/19/f6fa5014416d1c86344d42034bd45f5b_4312829945717390906.png",
-      "publishedAt": "2026-10-20T06:15:09.000Z",
+      "url": "https://www.hoyolab.com/article/47619881",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/2229f1b4769f61afe518e2d512dcea7f_3837224718676714165.png",
+      "publishedAt": "2026-12-01T08:10:03.000Z",
       "category": "announcement"
     },
     {
-      "title": "Version 3.3 New Eridu City Fund Details",
-      "url": "https://www.hoyolab.com/article/47142214",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/19/3bc912c5f91e4e9e56ac7e7af73a0f0e_6444680103298310162.png",
-      "publishedAt": "2026-10-20T06:00:07.000Z",
+      "title": "\"Special Visitor\" Event Details",
+      "url": "https://www.hoyolab.com/article/47619805",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/f58adb0799e1765173b079d5c7627102_5801373300835331805.png",
+      "publishedAt": "2026-12-01T08:00:08.000Z",
       "category": "announcement"
     },
     {
-      "title": "New Main Story: Season 3 Chapter 4 \"Journey to the Sky\"",
-      "url": "https://www.hoyolab.com/article/47131894",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/7ef83cb108e0c41c3123559d8b8025bb_6541886561330538562.png",
-      "publishedAt": "2026-10-19T06:30:05.000Z",
+      "title": "\"Lost in a Theatrical Dream\" Event Details",
+      "url": "https://www.hoyolab.com/article/47610417",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/30/a7d0c7beef11c7c9c284e13da2796306_5122050688643266999.jpg",
+      "publishedAt": "2026-11-30T11:30:07.000Z",
       "category": "announcement"
     },
     {
-      "title": "Version 3.3 New Stock in the Store",
-      "url": "https://www.hoyolab.com/article/47131792",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/58a18d3a6788e6118f876814fe6cd474_1505581530204399272.png",
-      "publishedAt": "2026-10-19T06:15:09.000Z",
+      "title": "New Story: Season 3 Chapter 5 \"The Finality of the Day\"",
+      "url": "https://www.hoyolab.com/article/47610256",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/28/153cc14dd001d2ca4c8d17890befe8b2_5368428774943330740.jpg",
+      "publishedAt": "2026-11-30T11:10:05.000Z",
       "category": "announcement"
     },
     {
-      "title": "V3.3 Limited-Time Channels (Phase I)",
-      "url": "https://www.hoyolab.com/article/47131668",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/e67c33b0ba514714f5850a4564adb59b_3518891644365885865.png",
-      "publishedAt": "2026-10-19T06:00:08.000Z",
+      "title": "Version 3.4 New Stock in the Store",
+      "url": "https://www.hoyolab.com/article/47610158",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/28/9d3ca6587fd777340a98c1f6241a731f_213838661472353647.jpg",
+      "publishedAt": "2026-11-30T11:00:04.000Z",
       "category": "announcement"
     },
     {
-      "title": "Version 3.3 \"Journey to the Sky\" Pre-Download Available & Update Notice",
-      "url": "https://www.hoyolab.com/article/47130875",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/18/40b65b9a043ef7997d777a6845c856e4_5045189417575171729.jpg",
-      "publishedAt": "2026-10-19T04:05:05.000Z",
+      "title": "\"Filmgoer Thank-You Gift\" Event Details",
+      "url": "https://www.hoyolab.com/article/47607877",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/27/94d25c420b2cb27884801cb3e2659a03_6302960520357041334.jpg",
+      "publishedAt": "2026-11-30T06:00:05.000Z",
       "category": "announcement"
     },
     {
-      "title": "\"Data Bounty: Combat Simulation\" Event Details",
-      "url": "https://www.hoyolab.com/article/47055658",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/10/d824455ce95fdb234359203ae02f7164_5515279548304941623.jpg",
-      "publishedAt": "2026-10-12T04:00:06.000Z",
+      "title": "V3.4 Limited-Time Channels",
+      "url": "https://www.hoyolab.com/article/47607045",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/28/10ad33d81deb4dad076014ee6768b922_5687538513733519915.png",
+      "publishedAt": "2026-11-30T04:10:06.000Z",
       "category": "announcement"
     },
     {
-      "title": "Notice Regarding Adjustments to the Existing Zenless Zone Zero × Discord Account Linking Service",
-      "url": "https://www.hoyolab.com/article/47034890",
-      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/10/09/7519fb11d551f379b7d9ebd34af0eca9_1111798782624595132.png",
-      "publishedAt": "2026-10-10T10:00:02.000Z",
+      "title": "Version 3.4 \"The Finality of the Day\" Pre-Download & Update Notice",
+      "url": "https://www.hoyolab.com/article/47606997",
+      "image": "https://upload-os-bbs.hoyolab.com/upload/2026/11/27/40b65b9a043ef7997d777a6845c856e4_4672065696448587286.jpg",
+      "publishedAt": "2026-11-30T04:05:05.000Z",
       "category": "announcement"
     }
   ],
-  "syncedAt": "2026-10-29T06:08:40.637Z"
+  "redeemCodes": [],
+  "syncedAt": "2026-12-02T10:22:49.753Z",
+  "redeemSync": {
+    "mode": "manual-only",
+    "status": "ok",
+    "lastSuccessAt": "2026-12-02T10:22:49.753Z"
+  }
 }

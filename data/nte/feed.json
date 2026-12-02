@@ -2,31 +2,28 @@
   "gameId": "nte",
   "gameName": "Neverness to Everness (NTE)",
   "version": {
-    "current": "1.4",
-    "next": {
-      "number": "1.5",
-      "startsAt": "2026-11-11T03:00:00.000Z",
-      "image": "/game-hub/art/banners/nte-v15.jpg"
-    }
+    "current": "1.5"
   },
   "banners": [
     {
       "type": "character",
-      "name": "Akane Rin",
-      "startsAt": "2026-10-21T02:00:00.000Z",
-      "endsAt": "2026-11-10T21:59:00.000Z",
-      "featured": [],
-      "image": "https://www.ntebuild.com/images/drip-marketing/drip-akane.webp"
+      "name": "Exe",
+      "startsAt": "2026-12-02T02:00:00.000Z",
+      "endsAt": "2026-12-22T21:59:00.000Z",
+      "featured": [
+        "Exe"
+      ],
+      "image": "/game-hub/art/banners/nte-v15.jpg"
     },
     {
-      "type": "weapon",
-      "name": "Far Side of the Moon",
-      "startsAt": "2026-10-21T03:00:00.000Z",
-      "endsAt": "2026-11-11T21:59:00.000Z",
-      "image": "https://cdn.prydwen.gg/images/nte/banners/1789565103265-addb6da0aa400cf15e7a7e9736d1f0ff.webp",
+      "type": "character",
+      "name": "Chaos",
+      "startsAt": "2026-12-02T02:00:00.000Z",
+      "endsAt": "2026-12-22T21:59:00.000Z",
       "featured": [
-        "Far Side of the Moon"
-      ]
+        "Chaos"
+      ],
+      "image": "https://www.ntebuild.com/images/drip-marketing/drip-chaos.jpg"
     },
     {
       "type": "character",
@@ -57,64 +54,9 @@
       "featured": [
         "Echoes on Hold"
       ]
-    },
-    {
-      "type": "character",
-      "name": "Exe",
-      "startsAt": "2026-12-02T03:00:00.000Z",
-      "endsAt": "2026-12-23T21:59:00.000Z",
-      "image": "/game-hub/art/banners/nte-v15.jpg",
-      "featured": [
-        "Exe"
-      ]
     }
   ],
   "events": [
-    {
-      "name": "Snap! Golden Crackshot",
-      "image": "/game-hub/art/events/nte-pukaland.png",
-      "startsAt": "2026-10-21T02:00:00.000Z",
-      "endsAt": "2026-11-11T21:59:00.000Z",
-      "rewards": [
-        "Annulith x400",
-        "Gold Dye x2",
-        "Beetle Coin x50000"
-      ],
-      "url": "https://nte.perfectworld.com/en/article/news/gameevent/20260929/264427.html"
-    },
-    {
-      "name": "Puka Lucky Flip",
-      "image": "/game-hub/art/events/nte-pukaland.png",
-      "startsAt": "2026-10-29T02:00:00.000Z",
-      "endsAt": "2026-11-11T21:59:00.000Z",
-      "rewards": [
-        "Annulith x300",
-        "Puka Membership Vouchers"
-      ],
-      "url": "https://nte.perfectworld.com/en/article/news/gamenews/20260929/264409.html"
-    },
-    {
-      "name": "Coal Lump's Treasure",
-      "image": "/game-hub/art/events/nte-patch14.jpg",
-      "startsAt": "2026-10-08T02:00:00.000Z",
-      "endsAt": "2026-11-11T21:59:00.000Z",
-      "rewards": [
-        "Annulith x600",
-        "Senior Hunter Guide x10"
-      ],
-      "url": "https://nte.perfectworld.com/en/article/news/gamenews/20260929/264409.html"
-    },
-    {
-      "name": "Pukaland Travelogue",
-      "image": "/game-hub/art/events/nte-patch14.jpg",
-      "startsAt": "2026-09-30T02:00:00.000Z",
-      "endsAt": "2026-11-11T21:59:00.000Z",
-      "rewards": [
-        "Annulith x1000",
-        "Puka Glider Skin"
-      ],
-      "url": "https://nte.perfectworld.com/en/article/news/gamenews/20260929/264409.html"
-    },
     {
       "name": "Once Upon a Glitched Call (7-Day Login)",
       "image": "/game-hub/art/banners/nte-v15.jpg",
@@ -140,59 +82,23 @@
   ],
   "news": [
     {
-      "title": "Account Action Notice: 2026-10-28 (UTC+8)",
-      "url": "https://nte.perfectworld.com/en/article/news/gamebroad/20261028/264812.html",
-      "publishedAt": "2026-10-28T00:00:00.000Z",
+      "title": "Server Maintenance Notice: December 2",
+      "url": "https://nte.perfectworld.com/en/article/news/gamebroad/20261130/265298.html",
+      "publishedAt": "2026-11-30T00:00:00.000Z",
       "category": "notices"
     },
     {
-      "title": "Server Maintenance Notice: October 21",
-      "url": "https://nte.perfectworld.com/en/article/news/gamenews/20261019/264675.html",
-      "publishedAt": "2026-10-19T00:00:00.000Z",
-      "category": "news"
-    },
-    {
-      "title": "Account Action Notice: 2026-10-19 (UTC+8)",
-      "url": "https://nte.perfectworld.com/en/article/news/gamebroad/20261019/264665.html",
-      "publishedAt": "2026-10-19T00:00:00.000Z",
-      "category": "notices"
-    },
-    {
-      "title": "Account Action Notice: 2026-10-12 (UTC+8)",
-      "url": "https://nte.perfectworld.com/en/article/news/gamebroad/20261012/264504.html",
-      "publishedAt": "2026-10-12T00:00:00.000Z",
-      "category": "notices"
-    },
-    {
-      "title": "Version 1.4 NTE x Porsche Fan Creation Contest",
-      "url": "https://nte.perfectworld.com/en/article/news/gameevent/20260929/264427.html",
-      "publishedAt": "2026-09-29T00:00:00.000Z",
-      "category": "events"
-    },
-    {
-      "title": "Ver. 1.4 「For Whom the Verses Mourn」 Patch Notes",
-      "url": "https://nte.perfectworld.com/en/article/news/gamenews/20260929/264409.html",
-      "publishedAt": "2026-09-29T00:00:00.000Z",
-      "category": "news"
-    },
-    {
-      "title": "Account Action Notice: 2026-09-28 (UTC+9)",
-      "url": "https://nte.perfectworld.com/en/article/news/gamebroad/20260928/264393.html",
-      "publishedAt": "2026-09-28T00:00:00.000Z",
-      "category": "notices"
-    },
-    {
-      "title": "NTE Top-Up Center Exclusive Bundles Now Available!",
-      "url": "https://nte.perfectworld.com/en/article/news/gameevent/20260924/264365.html",
-      "publishedAt": "2026-09-24T00:00:00.000Z",
-      "category": "events"
-    },
-    {
-      "title": "Account Action Notice: 2026-09-21 (UTC+9)",
-      "url": "https://nte.perfectworld.com/en/article/news/gamebroad/20260921/264250.html",
-      "publishedAt": "2026-09-21T00:00:00.000Z",
+      "title": "Account Action Notice: 2026-11-30 (UTC+8)",
+      "url": "https://nte.perfectworld.com/en/article/news/gamebroad/20261130/265281.html",
+      "publishedAt": "2026-11-30T00:00:00.000Z",
       "category": "notices"
     }
   ],
-  "syncedAt": "2026-10-29T06:08:46.591Z"
+  "redeemCodes": [],
+  "syncedAt": "2026-12-02T10:22:49.479Z",
+  "redeemSync": {
+    "mode": "manual-only",
+    "status": "ok",
+    "lastSuccessAt": "2026-12-02T10:22:49.479Z"
+  }
 }

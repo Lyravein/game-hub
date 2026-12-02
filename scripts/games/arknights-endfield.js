@@ -220,22 +220,31 @@ export async function parseRedeemCodes (items, fetchText) {
 
   const codes = []
   let error = null
-  for (const item of ordered) {
-    if (!item?.cid) continue
-    try {
-      const html = await fetchText(`${SITE}/news/${item.cid}`)
-      const lines = articleText(html)
-      if (!REDEEM_NOTICE.test(`${item.title || ''}\n${lines.join('\n')}`)) continue
-      const timestamp = new Date(Number(item.ts) * 1000)
-      const verifiedAt = Number.isFinite(timestamp.getTime()) ? timestamp.toISOString() : undefined
-      const record = parseRedeemNotice(lines, `${SITE}/news/${item.cid}`, verifiedAt)
-      if (record) {
-        codes.push(record)
+  const validOrdered = ordered.filter(item => Boolean(item?.cid))
+  const BATCH_SIZE = 3
+
+  for (let i = 0; i < validOrdered.length && codes.length === 0; i += BATCH_SIZE) {
+    const batch = validOrdered.slice(i, i + BATCH_SIZE)
+    const results = await Promise.all(batch.map(async item => {
+      try {
+        const html = await fetchText(`${SITE}/news/${item.cid}`)
+        const lines = articleText(html)
+        if (!REDEEM_NOTICE.test(`${item.title || ''}\n${lines.join('\n')}`)) return { record: null, err: null }
+        const timestamp = new Date(Number(item.ts) * 1000)
+        const verifiedAt = Number.isFinite(timestamp.getTime()) ? timestamp.toISOString() : undefined
+        const record = parseRedeemNotice(lines, `${SITE}/news/${item.cid}`, verifiedAt)
+        return { record, err: null }
+      } catch (e) {
+        return { record: null, err: e }
+      }
+    }))
+
+    for (const r of results) {
+      if (r.err) error ||= r.err
+      if (r.record) {
+        codes.push(r.record)
         break
       }
-      error ||= new Error(`redemption code not found in notice ${item.cid}`)
-    } catch (e) {
-      error ||= e
     }
   }
 
@@ -408,10 +417,15 @@ export async function buildFeed ({ game, fetchText }) {
             console.warn('[arknights-endfield] briefing art unavailable:', err.message)
           }
 
-          // Banner art: reuse the notice cover of the matching headhunting article.
+          // Banner art: reuse notice cover only when briefing art is absent or matches the banner type.
           for (const b of banners) {
+            if (b.image) continue
             const tag = b.name.match(/^\[([^\]]+)\]/)
-            const hit = tag && items.find(it => it.cover && it.title.includes(`[${tag[1]}]`))
+            const hit = tag && items.find(it => {
+              if (!it.cover || !it.title.includes(`[${tag[1]}]`)) return false
+              if (b.type === 'weapon' && /headhunting/i.test(it.title) && !/arsenal|weapon|issue/i.test(it.title)) return false
+              return true
+            })
             if (hit) b.image = hit.cover
           }
 

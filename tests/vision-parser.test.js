@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { rmSync, existsSync } from 'node:fs'
-import { extractCardFromImage, computeImageHash, loadVisionCache, saveVisionCache } from '../scripts/lib/vision-parser.js'
+import { extractCardFromImage, computeImageHash, loadVisionCache, saveVisionCache, normalizeVisionDate } from '../scripts/lib/vision-parser.js'
 
 test('extractCardFromImage returns unconfigured when env variables are missing', async () => {
   const res = await extractCardFromImage({
@@ -123,4 +123,12 @@ test('extractCardFromImage uses cache and prevents duplicate fetch calls', async
   assert.equal(res2.data.events[0].name, 'Trial Event')
 
   if (existsSync(cachePath)) rmSync(cachePath)
+})
+
+test('normalizeVisionDate corrects past-year hallucinations relative to announcement date', () => {
+  const ref = new Date('2026-11-28T00:00:00.000Z')
+  assert.equal(normalizeVisionDate('2024-12-01T03:59:00Z', ref), '2026-12-01T03:59:00.000Z')
+  assert.equal(normalizeVisionDate('2025-11-30T03:59:00Z', ref), '2026-11-30T03:59:00.000Z')
+  assert.equal(normalizeVisionDate('2026-12-16T03:59:00Z', ref), '2026-12-16T03:59:00.000Z')
+  assert.equal(normalizeVisionDate(null, ref), null)
 })

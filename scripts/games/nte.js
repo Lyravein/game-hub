@@ -70,19 +70,30 @@ export function parseNteBanners(html) {
       name: b.name,
       startsAt: new Date(b.startDate).toISOString(),
       endsAt: new Date(b.plannedEndDate).toISOString(),
-      featured: [],
+      featured: [b.name],
       image: b.gacha ? `https://www.ntebuild.com${b.gacha}` : null,
     }))
     .sort((x, y) => Date.parse(x.startsAt) - Date.parse(y.startsAt))
 }
 
-async function fetchText(url) {
+export function parseNteVersion(html, now = Date.now()) {
+  const records = bannerRecords(flightText(html))
+    .filter(b => b?.version && b.startDate && b.plannedEndDate)
+  const active = records.find(b => Date.parse(b.startDate) <= now && Date.parse(b.plannedEndDate) > now)
+  if (active) return { current: String(active.version) }
+  const upcoming = records
+    .filter(b => Date.parse(b.plannedEndDate) > now)
+    .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate))[0]
+  return upcoming ? { current: String(upcoming.version) } : {}
+}
+
+async function defaultFetchText(url) {
   const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(20000) })
   if (!res.ok) throw new Error(`${res.status} ${url}`)
   return res.text()
 }
 
-export async function buildFeed({ game }) {
+export async function buildFeed({ game, fetchText = defaultFetchText }) {
   const now = Date.now()
   const [pages, bannerPage] = await Promise.all([
     Promise.all(NEWS_PAGES.map(p => fetchText(`${NEWS_BASE}/${p}`).catch(() => ''))),
@@ -91,21 +102,30 @@ export async function buildFeed({ game }) {
 
   let news = []
   let banners = []
+  let version = {}
   try {
-    const seen = new Set()
+    const seenUrls = new Set()
+    const seenTitles = new Set()
     news = pages
       .flatMap(html => parseNteNews(html))
-      .filter(n => !seen.has(n.url) && seen.add(n.url))
       .sort((x, y) => Date.parse(y.publishedAt) - Date.parse(x.publishedAt))
+      .filter(n => {
+        const titleKey = n.title.trim().toLowerCase().replace(/\s+/g, ' ')
+        if (seenUrls.has(n.url) || seenTitles.has(titleKey)) return false
+        seenUrls.add(n.url)
+        seenTitles.add(titleKey)
+        return true
+      })
       .slice(0, 12)
 
     banners = parseNteBanners(bannerPage).filter(b => Date.parse(b.endsAt) > now)
+    version = parseNteVersion(bannerPage, now)
   } catch (e) {
     console.warn('[nte] feed parse failed:', e.message)
   }
 
   return {
-    gameId: game.id, gameName: game.name, version: {},
+    gameId: game.id, gameName: game.name, version,
     banners, events: [], news, redeemCodes: [],
     syncedAt: new Date().toISOString(),
   }
